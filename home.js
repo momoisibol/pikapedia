@@ -3,6 +3,18 @@
   const $ = (id) => document.getElementById(id);
   const L = (nl, en) => I18N.L(nl, en);
   const ART = PK.ART;
+  const ICONS = {
+    book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20M8 7h8M8 11h7"/></svg>',
+    map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15m6-12v15"/></svg>',
+    compass: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg>',
+    people: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    gamepad: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8h11a4.5 4.5 0 0 1 4.4 5.4l-.8 3.4a2.5 2.5 0 0 1-4.1 1.3L14 15H10l-3 3.1a2.5 2.5 0 0 1-4.1-1.3l-.8-3.4A4.5 4.5 0 0 1 6.5 8Z"/><path d="M7 10v4m-2-2h4m7-1h.01M18 13h.01"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0zM7 7H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/></svg>',
+    quiz: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.8 1.3-1.8 2.7m0 3h.01"/></svg>',
+    bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4z"/><path d="M9 8V6a3 3 0 0 1 6 0v2m-3 4v4m-2-2h4"/></svg>',
+    tools: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z"/></svg>',
+    news: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8m-8 4h8m-8 4h5"/><path d="M17 2v4M7 2v4"/></svg>',
+  };
 
   const SLIDES = [
     { id: 6, name: "Charizard", g: ["#ff512f", "#dd2476", "#3a0ca3"], nl: "Vlam in de lucht", en: "Flames in the sky" },
@@ -106,19 +118,28 @@
   }
 
   function render() {
-    const go = (v, nl, en, d1, d2) => `
-      <button class="home-feat" data-go="${v}"><b>${L(nl, en)}</b><span>${L(d1, d2)}</span></button>`;
+    const go = (v, nl, en, d1, d2, icon, tag) => `
+      <button class="home-feat" data-go="${v}">
+        <span class="home-feat-top"><i aria-hidden="true">${icon}</i><small>${L(tag[0], tag[1])}</small></span>
+        <b>${L(nl, en)}</b><span>${L(d1, d2)}</span><em aria-hidden="true">→</em>
+      </button>`;
     $("view-home").innerHTML = `
       <div class="home-live" aria-hidden="true">${liveBg()}</div>
       <section class="home-hero">
         <div class="hs-wrap">${SLIDES.map(slideHtml).join("")}</div>
         <div class="home-hero-text">
           <a class="home-contact-link" href="contact.html">${L("Contact", "Contact")}</a>
+          <div class="home-eyebrow"><span aria-hidden="true"></span>${L("Jouw avontuur begint hier", "Your adventure starts here")}</div>
           <h1><span class="ball"></span> ${L("Welkom in de wereld van Pokémon", "Welcome to the world of Pokémon")}</h1>
           <p>${L("Pokédex, walkthroughs, routes, Elite Four en meer – alles voor trainers op één plek.", "Pokédex, walkthroughs, routes, Elite Four, and more – everything for trainers in one place.")}</p>
           <div class="home-cta">
             <button class="big-btn" data-go="pokedex">${L("Open de Pokédex", "Open the Pokédex")}</button>
             <button class="big-btn secondary" data-go="walkthrough">${L("Bekijk walkthroughs", "Browse walkthroughs")}</button>
+          </div>
+          <div class="home-hero-highlights">
+            <span>${L("Ontdek Pokémon", "Discover Pokémon")}</span>
+            <span>${L("Verken regio's", "Explore regions")}</span>
+            <span>${L("Bereid je voor", "Plan your journey")}</span>
           </div>
         </div>
         <div class="hs-dots">${SLIDES.map((s, i) => `<button class="hs-dot${i === slide ? " on" : ""}" data-slide="${i}" aria-label="${s.name}"></button>`).join("")}</div>
@@ -163,18 +184,22 @@
           </div>
         </section>
 
-        <h2 class="home-h">${L("Ontdek de site", "Explore the site")}</h2>
+        <div class="home-section-heading">
+          <small>${L("Kies je volgende stap", "Choose your next step")}</small>
+          <h2 class="home-h">${L("Waar begint jouw avontuur?", "Where will your adventure begin?")}</h2>
+          <p>${L("Alles wat je nodig hebt om te ontdekken, te leren en je volgende uitdaging aan te gaan.", "Everything you need to explore, learn, and take on your next challenge.")}</p>
+        </div>
         <div class="home-feats">
-          ${go("pokedex", "Pokédex", "Pokédex", "Alle Pokémon met stats, types en shiny's.", "Every Pokémon with stats, types and shinies.")}
-          ${go("regions", "Regio's & routes", "Regions & routes", "Per route: wat je vangt en welke trainers er staan.", "Per route: what you catch and which trainers wait.")}
-          ${go("walkthrough", "Walkthrough", "Walkthrough", "Stappen, geheimen, tips en post-game per game.", "Steps, secrets, tips and post-game for every game.")}
-          ${go("characters", "Personages", "Characters", "Ontdek de bekendste trainers, rivalen en verhalen.", "Meet the best-known trainers, rivals, and stories.")}
-          ${go("emulator", "GBA-emulator", "GBA emulator", "Bekijk de emulatorpagina en beschikbare downloads.", "Visit the emulator page and available downloads.")}
-          ${go("elite", "Elite Four", "Elite Four", "Teams van de Elite Four en kampioenen + tips.", "Elite Four and champion teams + tips.")}
-          ${go("game", "Wie is deze Pokémon?", "Who's that Pokémon?", "Raad het silhouet, kies je generaties.", "Guess the silhouette, pick your generations.")}
-          ${go("items", "Items", "Items", "Zoek elk item en lees wat het doet.", "Look up any item and read what it does.")}
-          ${go("tools", "Trainer-tools", "Trainer tools", "Teambuilder, typetabel en shiny-teller.", "Team builder, type chart and shiny counter.")}
-          ${go("news", "Nieuws & agenda", "News & agenda", "Aangekondigde games, kaartsets en evenementen.", "Announced games, card sets and events.")}
+          ${go("pokedex", "Pokédex", "Pokédex", "Alle Pokémon met stats, types en shiny's.", "Every Pokémon with stats, types and shinies.", ICONS.book, ["De encyclopedie", "The encyclopedia"])}
+          ${go("regions", "Regio's & routes", "Regions & routes", "Per route: wat je vangt en welke trainers er staan.", "Per route: what you catch and which trainers wait.", ICONS.map, ["Op avontuur", "Explore"])}
+          ${go("walkthrough", "Walkthrough", "Walkthrough", "Stappen, geheimen, tips en post-game per game.", "Steps, secrets, tips and post-game for every game.", ICONS.compass, ["Spelgidsen", "Game guides"])}
+          ${go("characters", "Personages", "Characters", "Ontdek de bekendste trainers, rivalen en verhalen.", "Meet the best-known trainers, rivals, and stories.", ICONS.people, ["Verhalen", "Stories"])}
+          ${go("emulator", "GBA-emulator", "GBA emulator", "Bekijk de emulatorpagina en beschikbare downloads.", "Visit the emulator page and available downloads.", ICONS.gamepad, ["Klassieke games", "Classic games"])}
+          ${go("elite", "Elite Four", "Elite Four", "Teams van de Elite Four en kampioenen + tips.", "Elite Four and champion teams + tips.", ICONS.trophy, ["De uitdaging", "The challenge"])}
+          ${go("game", "Wie is deze Pokémon?", "Who's that Pokémon?", "Raad het silhouet, kies je generaties.", "Guess the silhouette, pick your generations.", ICONS.quiz, ["Speel de quiz", "Take the quiz"])}
+          ${go("items", "Items", "Items", "Zoek elk item en lees wat het doet.", "Look up any item and read what it does.", ICONS.bag, ["Je rugzak", "Your bag"])}
+          ${go("tools", "Trainer-tools", "Trainer tools", "Teambuilder, typetabel en shiny-teller.", "Team builder, type chart and shiny counter.", ICONS.tools, ["Slim trainen", "Train smarter"])}
+          ${go("news", "Nieuws & agenda", "News & agenda", "Aangekondigde games, kaartsets en evenementen.", "Announced games, card sets and events.", ICONS.news, ["Blijf op de hoogte", "Stay in the loop"])}
         </div>
 
         ${window.News ? `<h2 class="home-h">${L("Wat komt eraan?", "What's coming?")}</h2>

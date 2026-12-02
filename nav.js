@@ -38,6 +38,8 @@
     if (view !== "home") localStorage.setItem("firstVisitSeen", "1");
     const activeView = view === "items" ? "pokedex" : view;
     document.querySelectorAll(".tab[data-view]").forEach((t) => t.classList.toggle("active", t.dataset.view === activeView));
+    const regionTree = $("region-tree");
+    if (regionTree) regionTree.hidden = view !== "regions";
     document.querySelectorAll("[id^='view-']").forEach((el) => (el.hidden = el.id !== "view-" + view));
     $("dex-controls").hidden = view !== "pokedex";
     $("catalog-switch").hidden = view !== "pokedex" && view !== "items";
@@ -49,14 +51,31 @@
     if (!keepScroll) window.scrollTo({ top: 0 });
   }
 
-  document.querySelectorAll(".tab[data-view]").forEach((tab) => tab.addEventListener("click", () => show(tab.dataset.view)));
+  function navigate(view) {
+    if (!$(`view-${view}`)) return;
+    if (view !== current) {
+      const url = new URL(location.href);
+      if (view === "home") url.searchParams.delete("view");
+      else url.searchParams.set("view", view);
+      history.pushState({ ...(history.state || {}), pikapediaView: view }, "", `${url.pathname}${url.search}${url.hash}`);
+    }
+    show(view);
+  }
+
+  document.querySelectorAll(".tab[data-view]").forEach((tab) => tab.addEventListener("click", () => navigate(tab.dataset.view)));
   document.addEventListener("langchange", () => show(current, true));
+  window.addEventListener("popstate", () => {
+    const requestedView = new URLSearchParams(location.search).get("view");
+    const view = requestedView && $(`view-${requestedView}`) ? requestedView : "home";
+    show(view, true);
+    document.dispatchEvent(new CustomEvent("navview", { detail: { view } }));
+  });
   window.NAV = {
     go(v) {
       const tab = document.querySelector(`.tab[data-view="${v}"]`);
       if (tab) return tab.click();
       if (!$(`view-${v}`)) return;
-      show(v);
+      navigate(v);
       document.dispatchEvent(new CustomEvent("navview", { detail: { view: v } }));
     },
     get current() { return current; },
@@ -76,12 +95,8 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     const requestedView = new URLSearchParams(location.search).get("view");
-    if (requestedView === "items") {
-      window.NAV.go("items");
-    } else {
-      const startupTab = [...document.querySelectorAll(".tab[data-view]")].find((tab) => tab.dataset.view === requestedView);
-      if (startupTab) startupTab.click();
-      else show("home");
-    }
+    const view = requestedView && $(`view-${requestedView}`) ? requestedView : "home";
+    show(view);
+    document.dispatchEvent(new CustomEvent("navview", { detail: { view } }));
   });
 })();

@@ -31,16 +31,16 @@
     "radar-on": "Met PokeRadar", "radar-off": "Zonder PokeRadar", "season-spring": "Lente", "season-summer": "Zomer", "season-autumn": "Herfst", "season-winter": "Winter",
   };
   const REGION_INFO = {
-    kanto: { prof: "Prof. Oak", starters: "Bulbasaur, Charmander, Squirtle", league: "Indigo Plateau", real: ["Kantō, Japan", "Kantō, Japan"], games: "Red/Blue/Yellow, FireRed/LeafGreen, Let's Go" },
-    johto: { prof: "Prof. Elm", starters: "Chikorita, Cyndaquil, Totodile", league: "Indigo Plateau", real: ["Kansai, Japan", "Kansai, Japan"], games: "Gold/Silver/Crystal, HeartGold/SoulSilver" },
-    hoenn: { prof: "Prof. Birch", starters: "Treecko, Torchic, Mudkip", league: "Ever Grande City", real: ["Kyushu, Japan", "Kyushu, Japan"], games: "Ruby/Sapphire/Emerald, Omega Ruby/Alpha Sapphire" },
-    sinnoh: { prof: "Prof. Rowan", starters: "Turtwig, Chimchar, Piplup", league: "Sinnoh Pokémon League", real: ["Hokkaido, Japan", "Hokkaido, Japan"], games: "Diamond/Pearl/Platinum, Brilliant Diamond/Shining Pearl" },
-    unova: { prof: "Prof. Juniper", starters: "Snivy, Tepig, Oshawott", league: "Unova Pokémon League", real: ["New York en omgeving, VS", "New York and surroundings, USA"], games: "Black/White, Black 2/White 2" },
-    kalos: { prof: "Prof. Sycamore", starters: "Chespin, Fennekin, Froakie", league: "Kalos Pokémon League", real: ["Frankrijk", "France"], games: "X/Y, Legends: Z-A" },
-    alola: { prof: "Prof. Kukui", starters: "Rowlet, Litten, Popplio", league: "Mount Lanakila", real: ["Hawaï, VS", "Hawaii, USA"], games: "Sun/Moon, Ultra Sun/Ultra Moon" },
-    galar: { prof: "Prof. Magnolia", starters: "Grookey, Scorbunny, Sobble", league: "Wyndon Stadium", real: ["Verenigd Koninkrijk", "United Kingdom"], games: "Sword/Shield" },
-    hisui: { prof: "Prof. Laventon", starters: "Rowlet, Cyndaquil, Oshawott", league: "-", real: ["Sinnoh van lang geleden", "Sinnoh long ago"], games: "Legends: Arceus" },
-    paldea: { prof: "Prof. Sada / Turo", starters: "Sprigatito, Fuecoco, Quaxly", league: "Paldea Pokémon League", real: ["Spanje en Portugal", "Spain and Portugal"], games: "Scarlet/Violet" },
+    kanto: { prof: "Prof. Oak", starters: [[1, "Bulbasaur"], [4, "Charmander"], [7, "Squirtle"]], league: "Indigo Plateau", real: ["Kantō, Japan", "Kantō, Japan"], games: "Red/Blue/Yellow, FireRed/LeafGreen, Let's Go" },
+    johto: { prof: "Prof. Elm", starters: [[152, "Chikorita"], [155, "Cyndaquil"], [158, "Totodile"]], league: "Indigo Plateau", real: ["Kansai, Japan", "Kansai, Japan"], games: "Gold/Silver/Crystal, HeartGold/SoulSilver" },
+    hoenn: { prof: "Prof. Birch", starters: [[252, "Treecko"], [255, "Torchic"], [258, "Mudkip"]], league: "Ever Grande City", real: ["Kyushu, Japan", "Kyushu, Japan"], games: "Ruby/Sapphire/Emerald, Omega Ruby/Alpha Sapphire" },
+    sinnoh: { prof: "Prof. Rowan", starters: [[387, "Turtwig"], [390, "Chimchar"], [393, "Piplup"]], league: "Sinnoh Pokémon League", real: ["Hokkaido, Japan", "Hokkaido, Japan"], games: "Diamond/Pearl/Platinum, Brilliant Diamond/Shining Pearl" },
+    unova: { prof: "Prof. Juniper", starters: [[495, "Snivy"], [498, "Tepig"], [501, "Oshawott"]], league: "Unova Pokémon League", real: ["New York en omgeving, VS", "New York and surroundings, USA"], games: "Black/White, Black 2/White 2" },
+    kalos: { prof: "Prof. Sycamore", starters: [[650, "Chespin"], [653, "Fennekin"], [656, "Froakie"]], league: "Kalos Pokémon League", real: ["Frankrijk", "France"], games: "X/Y, Legends: Z-A" },
+    alola: { prof: "Prof. Kukui", starters: [[722, "Rowlet"], [725, "Litten"], [728, "Popplio"]], league: "Mount Lanakila", real: ["Hawaï, VS", "Hawaii, USA"], games: "Sun/Moon, Ultra Sun/Ultra Moon" },
+    galar: { prof: "Prof. Magnolia", starters: [[810, "Grookey"], [813, "Scorbunny"], [816, "Sobble"]], league: "Wyndon Stadium", real: ["Verenigd Koninkrijk", "United Kingdom"], games: "Sword/Shield" },
+    hisui: { prof: "Prof. Laventon", starters: [[722, "Rowlet"], [155, "Cyndaquil"], [501, "Oshawott"]], league: "-", real: ["Sinnoh van lang geleden", "Sinnoh long ago"], games: "Legends: Arceus" },
+    paldea: { prof: "Prof. Sada / Turo", starters: [[906, "Sprigatito"], [909, "Fuecoco"], [912, "Quaxly"]], league: "Paldea Pokémon League", real: ["Spanje en Portugal", "Spain and Portugal"], games: "Scarlet/Violet" },
   };
   const CATS = [
     ["city", ["Steden & dorpen", "Cities & towns"]],
@@ -119,6 +119,37 @@
     }).join("");
   }
 
+  function mapGrouped(list) {
+    const descriptions = {
+      city: ["Steden, dorpen en belangrijke plaatsen", "Cities, towns and key places"],
+      route: ["Routes die locaties met elkaar verbinden", "Routes connecting locations"],
+      wild: ["Natuurgebieden en bijzondere plekken", "Wild areas and landmarks"],
+      league: ["De Pokémon League en eindbestemmingen", "The Pokémon League and final destinations"],
+      other: ["Overige benoemde locaties", "Other named locations"],
+    };
+    return CATS.map(([key, [nl, en]]) => {
+      const items = list.filter((item) => item.cat === key);
+      if (!items.length) return "";
+      const count = I18N.lang === "nl"
+        ? `${items.length} ${items.length === 1 ? "plek" : "plekken"}`
+        : `${items.length} ${items.length === 1 ? "place" : "places"}`;
+      return `
+        <section class="rg-map-section rg-map-${key}" data-map-section="${key}">
+          <div class="rg-map-section-head">
+            <span class="rg-map-section-marker" aria-hidden="true"></span>
+            <div><h4>${L(nl, en)}</h4><p>${L(descriptions[key][0], descriptions[key][1])}</p></div>
+            <span class="rg-map-count">${count}</span>
+          </div>
+          <div class="rg-map-nodes">${items.map((item) => `
+            <button type="button" class="rg-loc rg-map-node" data-slug="${PK.esc(item.slug)}" title="${PK.esc(item.label)}">
+              <span class="rg-map-node-dot" aria-hidden="true"></span>
+              <span class="rg-map-node-name">${PK.esc(item.label)}</span>
+              <span class="rg-map-node-arrow" aria-hidden="true">→</span>
+            </button>`).join("")}</div>
+        </section>`;
+    }).join("") + `<p id="rg-map-empty" class="rg-map-empty" hidden>${L("Geen locaties gevonden. Pas je zoekopdracht aan.", "No locations found. Try a different search.")}</p>`;
+  }
+
   // Unieke Gym-sets per regio (versies delen vaak dezelfde lijst)
   function gymSets(r) {
     const sets = [];
@@ -176,22 +207,57 @@
     try { list = await loadLocs(r); } catch { el.innerHTML = `<p class="status">${L("Kon de locaties niet laden.", "Could not load locations.")}</p>`; return; }
     const info = REGION_INFO[r.id];
     const sets = gymSets(r);
-    const gyms = sets[0]?.gyms || [];
     const fact = (k, v) => `<div><small>${k}</small><b>${v}</b></div>`;
+    const starterFact = `
+      <div class="rg-starter-fact">
+        <small>${L("Starters", "Starters")}</small>
+        <span class="rg-starter-list">${info.starters.map(([id, name]) => {
+          return `<span class="rg-starter"><img loading="lazy" src="${ART(id)}" alt="${PK.esc(name)}"><b>${PK.esc(name)}</b></span>`;
+        }).join("")}</span>
+      </div>`;
+    const gymTitle = r.id === "alola"
+      ? L("Eilandproeven & Kahuna's", "Island trials & Kahunas")
+      : L("Gym-route", "Gym challenge");
+    const gymOverview = sets.length
+      ? `<section class="rg-gym-overview">
+          <div class="rg-gym-overview-head">
+            <div><small>${L("GEVECHTEN IN DE REGIO", "REGIONAL CHALLENGES")}</small><h3>${gymTitle}</h3>
+              <p>${L("Volg de volgorde per game. Kies een leider om de locatie op de kaart te openen.", "Follow the order for each game. Choose a leader to open their location on the map.")}</p></div>
+          </div>
+          <div class="rg-gym-sets">${sets.map((set, setIndex) => `
+            <details class="rg-gym-set" ${setIndex === 0 ? "open" : ""}>
+              <summary><b>${PK.esc(set.title)}</b><span>${set.gyms.length} ${L("uitdagingen", "challenges")}</span></summary>
+              <div class="rg-gym-track">${set.gyms.map((gym, i) => `
+                <button type="button" class="rg-gym-step" style="--c:${PK.TYPE_COLORS[gym.type] || "#8e44ff"}"
+                  data-slug="${list.some((item) => item.slug === gym.slug) ? PK.esc(gym.slug) : "__gyms"}"
+                  aria-label="${PK.esc(`${L("Gym", "Gym")} ${i + 1}: ${gym.leader}, ${gym.city}`)}">
+                  <span class="rg-gym-number">${i + 1}</span>
+                  <span class="rg-gym-copy"><b>${PK.esc(gym.leader)}</b><small>${PK.esc(gym.city)}</small></span>
+                  <span class="rg-gym-type">${PK.esc(PK.typeName(gym.type))}</span>
+                </button>`).join("")}</div>
+            </details>`).join("")}</div>
+          <button type="button" class="rg-loc rg-gym-all" data-slug="__gyms">${L("Bekijk alle teams & belangrijke gevechten", "View all teams & key battles")} <span aria-hidden="true">→</span></button>
+        </section>`
+      : `<section class="rg-gym-overview rg-no-gym">
+          <div class="rg-gym-overview-head">
+            <div><small>${L("GEVECHTEN IN DE REGIO", "REGIONAL CHALLENGES")}</small><h3>${L("Geen traditionele Gyms", "No traditional Gyms")}</h3>
+              <p>${L("Deze regio heeft geen traditionele Gym-uitdaging. Beschikbare gevechtsgegevens en toelichtingen staan per game.", "This region has no traditional Gym challenge. Available battle data and notes are shown by game.")}</p></div>
+          </div>
+          <button type="button" class="rg-loc rg-gym-all" data-slug="__gyms">${L("Bekijk belangrijke gevechten", "View key battles")} <span aria-hidden="true">→</span></button>
+        </section>`;
     el.innerHTML = `
       <button class="back-btn" id="rg-back-main" style="max-width:none">${L("← Alle regio's", "← All regions")}</button>
       <h2 class="view-title">${r.name}</h2>
       <div class="rg-card">
         <div class="wt-facts">
           ${fact(L("Professor", "Professor"), info.prof)}
-          ${fact("Starters", info.starters)}
+          ${starterFact}
           ${fact("League", info.league)}
           ${fact(L("Gebaseerd op", "Based on"), I18N.pick({ nl: info.real[0], en: info.real[1] }))}
           ${fact("Games", info.games)}
           ${fact(L("Plekken in de database", "Places in the database"), list.length)}
         </div>
-        ${gyms.length ? `<h4 class="bt-h">${L("De route langs de Gyms", "The path along the Gyms")}</h4>
-        <div class="rg-gyms">${gyms.map((g, i) => `<button class="rg-gym" style="--c:${PK.TYPE_COLORS[g.type]}" data-slug="${list.some((l) => l.slug === g.slug) ? PK.esc(g.slug) : "__gyms"}"><b>${i + 1}</b><span>${PK.esc(g.city)}<small>${PK.esc(g.leader)} · ${PK.typeName(g.type)}</small></span></button>`).join("")}</div>` : ""}
+        ${gymOverview}
         <div class="rg-links">
           <button class="wt-chip" data-go="walkthrough">${L("Walkthrough", "Walkthrough")}</button>
           <button class="wt-chip" data-go="elite">${L("Elite Four & Kampioenen", "Elite Four & Champions")}</button>
@@ -209,22 +275,35 @@
             <label>${L("Game:", "Game:")} <select id="rg-map-version">${r.pref.map((v) => `<option value="${PK.esc(v)}" ${v === mapGame ? "selected" : ""}>${PK.esc(PK.pretty(v))}</option>`).join("")}</select></label>
           </div>
           <p class="rg-map-note">${L("Locaties zijn per soort gegroepeerd en alfabetisch gerangschikt. Dit is een interactieve kaartindex, geen geografische of officiële gamekaart. Kies een game om die versie als standaard te onthouden.", "Locations are grouped by type and sorted alphabetically. This is an interactive map index, not a geographic or official game map. Choose a game to remember it as your default.")}</p>
-          <div id="rg-map" class="rg-map">${grouped(list, (l) => `<button class="rg-loc rg-map-node" data-slug="${PK.esc(l.slug)}">${PK.esc(l.label)}</button>`, (t, n) => `<h4 class="rg-cat">${t} <small>${n}</small></h4>`, true)}</div>
+          <div id="rg-map" class="rg-map">${mapGrouped(list)}</div>
         </section>
         <div class="items-controls"><input id="rg-filter" type="search" value="${PK.esc(flt.q)}" placeholder="${L("Zoek een route of stad...", "Search a route or city...")}" autocomplete="off"></div>
-      <div class="rg-locs"><button class="rg-loc gold" data-slug="__gyms">${L("Gym leaders & bazen", "Gym leaders & bosses")}</button></div>
       <div id="rg-list">${grouped(list, (l) => `<button class="rg-loc" data-slug="${PK.esc(l.slug)}">${PK.esc(l.label)}</button>`, (t, n) => `<h4 class="rg-cat">${t} <small>${n}</small></h4>`, true)}</div>`;
   }
 
   // ----- Locatiepagina -----
   function trainersHtml(r, slug) {
     if (slug === "__gyms") {
-      const sets = gymSets(r);
-      if (!sets.length) return `<p>${L("Deze regio heeft geen traditionele Gyms in de games. Zie het menu Elite Four & Kampioenen.", "This region has no traditional Gyms in the games. See the Elite Four & Champions menu.")}</p>`;
-      return sets.map((s, i) => `
-        <details class="rg-det" ${i === 0 ? "open" : ""}><summary>${PK.esc(s.title)}</summary>
-          <div class="bt-grid">${s.gyms.map((g, k) => BattleUI.card(g, `Gym ${k + 1}`, s.gen)).join("")}</div>
-        </details>`).join("");
+      const games = Object.entries(window.BATTLES)
+        .filter(([id, battle]) => battle?.region === r.id && BattleUI.gameOf(id));
+      if (!games.length) return `<p>${L("Er zijn nog geen teamgegevens voor deze regio.", "Battle team data is not available for this region yet.")}</p>`;
+      return `<div class="rg-battle-list">${games.map(([id, battle], i) => {
+        const game = BattleUI.gameOf(id);
+        const count = (battle.gyms?.length || 0) + (battle.e4?.length || 0) + (battle.champion ? 1 : 0);
+        const summary = count
+          ? `${count} ${L("teams", "teams")}`
+          : battle.note
+            ? L("Zie toelichting", "See notes")
+            : L("Geen teamdata", "No team data");
+        return `
+          <details class="rg-battle-game" ${i === 0 ? "open" : ""}>
+            <summary>
+              <span class="rg-battle-game-title"><b>${PK.esc(game.name)}</b><small>${L("Generatie", "Generation")} ${game.gen} · ${PK.esc(r.name)}</small></span>
+              <span class="rg-battle-game-count">${summary}</span>
+            </summary>
+            <div class="rg-battle-game-content">${BattleUI.html(id, { gyms: true })}</div>
+          </details>`;
+      }).join("")}</div>`;
     }
     const hits = gymSets(r).map((s) => ({ s, i: s.gyms.findIndex((g) => g.slug === slug) })).filter((x) => x.i >= 0);
     if (!hits.length) return "";
@@ -476,6 +555,14 @@
     const q = e.target.value.trim().toLowerCase();
     $("rg-region").querySelectorAll(".rg-loc").forEach((b) => (b.hidden = !!q && !b.textContent.toLowerCase().includes(q)));
     $("rg-list")?.querySelectorAll(".rg-cat").forEach((h) => (h.hidden = ![...h.nextElementSibling.children].some((b) => !b.hidden)));
+    let hasMapResults = false;
+    $("rg-map")?.querySelectorAll(".rg-map-section").forEach((section) => {
+      const hasVisibleNode = [...section.querySelectorAll(".rg-map-node")].some((node) => !node.hidden);
+      section.hidden = !hasVisibleNode;
+      hasMapResults ||= hasVisibleNode;
+    });
+    const mapEmpty = $("rg-map-empty");
+    if (mapEmpty) mapEmpty.hidden = !q || hasMapResults;
   });
   $("view-regions").addEventListener("change", (e) => {
     if (e.target.id === "rg-map-version") {

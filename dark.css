@@ -399,7 +399,77 @@ html[data-theme="dark"] body .network-status {
 html[data-theme="dark"] body .character-controls input,
 html[data-theme="dark"] body .character-controls select { filter: invert(1) hue-rotate(180deg); }
 html[data-theme="dark"] body .character-pokemon { background: #343746; border-color: #5b4d73; }
-html[data-theme="dark"] body .rg-map .rg-cat small {
-  color: #f3f4f8;
-  background: #3a3150;
+html[data-theme="dark"] body .rg-map-section {
+  border-color: color-mix(in srgb, var(--map-accent) 32%, #3b3e4b);
+  background:
+    radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--map-accent) 12%, transparent), transparent 44%),
+    #20232c;
 }
+html[data-theme="dark"] body .rg-map-section-head h4 { color: #f3f4f8; }
+html[data-theme="dark"] body .rg-map-section-head p { color: #b6b5c2; }
+html[data-theme="dark"] body .rg-map-section-marker {
+  border-color: color-mix(in srgb, var(--map-accent) 38%, #343642);
+  background: color-mix(in srgb, var(--map-accent) 19%, #292c36);
+}
+html[data-theme="dark"] body .rg-map-count {
+  border-color: color-mix(in srgb, var(--map-accent) 38%, #343642);
+  background: color-mix(in srgb, var(--map-accent) 18%, #292c36);
+}
+html[data-theme="dark"] body #rg-map .rg-map-node {
+  border-color: #414451;
+  background: #2a2d37;
+  color: #f0eef6;
+  box-shadow: none;
+}
+html[data-theme="dark"] body #rg-map .rg-map-node:hover,
+html[data-theme="dark"] body #rg-map .rg-map-node:focus-visible {
+  border-color: color-mix(in srgb, var(--map-accent) 60%, #414451);
+  background: color-mix(in srgb, var(--map-accent) 17%, #292c36);
+}
+html[data-theme="dark"] body .rg-map-empty { border-color: #4a4b58; color: #c5c3cf; }
+html[data-theme="dark"] body .rg-card {
+  filter: none;
+  background: #252833;
+  color: #f3f4f8;
+}
+html[data-theme="dark"] body .rg-card .wt-facts div {
+  filter: none;
+  background: #323642;
+  color: #f3f4f8;
+}
+html[data-theme="dark"] body .rg-card .wt-facts small { color: #c2c2d0; }
+html[data-theme="dark"] body .rg-starter {
+  border-color: #4a405d;
+  background: #292c36;
+}
+html[data-theme="dark"] body .rg-starter b { color: #f3f4f8; }
+html[data-theme="dark"] body .rg-gym-overview {
+  border-color: #40384f;
+  background: linear-gradient(145deg, #292b36, #242631);
+}
+html[data-theme="dark"] body .rg-gym-overview-head h3 { color: #f0eaff; }
+html[data-theme="dark"] body .rg-gym-overview-head p { color: #c0bdca; }
+html[data-theme="dark"] body .rg-gym-set,
+html[data-theme="dark"] body .rg-battle-game {
+  border-color: #414451;
+  background: #292c36;
+}
+html[data-theme="dark"] body .rg-gym-set summary,
+html[data-theme="dark"] body .rg-battle-game > summary {
+  background: #30333e;
+  color: #f3f4f8;
+}
+html[data-theme="dark"] body .rg-gym-step {
+  border-color: color-mix(in srgb, var(--c) 36%, #414451);
+  background: color-mix(in srgb, var(--c) 13%, #292c36);
+}
+html[data-theme="dark"] body .rg-gym-copy b,
+html[data-theme="dark"] body .rg-battle-game-title b { color: #f3f4f8; }
+html[data-theme="dark"] body .rg-gym-type { background: color-mix(in srgb, var(--c) 22%, #292c36); color: #f2eefb; }
+html[data-theme="dark"] body .rg-gym-overview .rg-gym-all {
+  filter: none;
+  border-color: #6a538b;
+  background: #342c44;
+  color: #f3eaff !important;
+}
+html[data-theme="dark"] body .rg-battle-game-count { background: #413651; color: #e8d8ff; }
