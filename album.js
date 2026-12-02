@@ -3,18 +3,18 @@
   const $ = (id) => document.getElementById(id);
   const L = (nl, en) => I18N.L(nl, en);
   const KEY = "pokeAlbum";
-  const PKEY = "pokeAlbumPrices-v4";
-  const HKEY = "pokeAlbumHistory-v2";
+  const PKEY = "pokeAlbumPrices-v5";
+  const HKEY = "pokeAlbumHistory-v3";
   const esc = PK.esc;
 
   let items = JSON.parse(localStorage.getItem(KEY) || "{}");      // id -> {id,name,image,localId,set,qty,added}
-  let prices = JSON.parse(localStorage.getItem(PKEY) || "{}");    // id -> {market, updated, at}
+  let prices = JSON.parse(localStorage.getItem(PKEY) || "{}");    // id -> {trend, avg7, updated, at}
   let history = JSON.parse(localStorage.getItem(HKEY) || "[]");   // [{d: "YYYY-MM-DD", v: total}]
   let busy = false;
 
   const save = () => localStorage.setItem(KEY, JSON.stringify(items));
   const savePrices = () => localStorage.setItem(PKEY, JSON.stringify(prices));
-  const fmt = (v) => (window.TCG ? TCG.usd.format(v) : "$" + v.toFixed(2));
+  const fmt = (v) => (window.TCG ? TCG.eur.format(v) : "€" + v.toFixed(2));
   const thumb = (c) => {
     if (!c.image) return "";
     return /\.(?:webp|png|jpe?g)(?:\?|$)/i.test(c.image) ? c.image : `${c.image}/low.webp`;
@@ -39,7 +39,7 @@
     },
   };
 
-  const value = (c) => (prices[c.id]?.market != null ? prices[c.id].market * c.qty : 0);
+  const value = (c) => (prices[c.id]?.trend != null ? prices[c.id].trend * c.qty : 0);
 
   function list() {
     const q = $("al-q").value.trim().toLowerCase();
@@ -130,11 +130,11 @@
     const all = Object.values(items);
     const total = all.reduce((s, c) => s + value(c), 0);
     const top = all.reduce((best, c) => {
-      const p = prices[c.id]?.market;
+      const p = prices[c.id]?.trend;
       return p != null && (!best || p > best.p) ? { c, p } : best;
     }, null);
     const count = all.reduce((s, c) => s + c.qty, 0);
-    const unpriced = all.filter((c) => prices[c.id]?.market == null).length;
+    const unpriced = all.filter((c) => prices[c.id]?.trend == null).length;
     $("al-stats").innerHTML = `
       <div class="tcg-box main"><span>${L("Totale waarde", "Total value")}</span><b>${fmt(total)}</b></div>
       <div class="tcg-box"><span>${L("Kaarten", "Cards")}</span><b>${count}</b></div>
@@ -151,7 +151,7 @@
       return;
     }
     $("al-grid").innerHTML = arr.map((c) => {
-      const p = prices[c.id]?.market;
+      const p = prices[c.id]?.trend;
       return `
       <div class="al-card" data-id="${esc(c.id)}">
         <div class="al-img" data-open="${esc(c.id)}">${c.image ? `<img loading="lazy" alt="${esc(c.name)}" src="${thumb(c)}">` : `<div class="tcg-noimg">${L("Geen afbeelding", "No image")}</div>`}</div>
@@ -174,6 +174,7 @@
     $("al-refresh").disabled = true;
     let done = 0;
     let failed = 0;
+    let unavailable = 0;
     let firstError = null;
     const status = $("al-status");
     const queue = [...ids];
@@ -181,8 +182,9 @@
       while (queue.length) {
         const id = queue.shift();
         try {
-          const price = await TCG.getPrice(items[id]);
-          prices[id] = { market: price?.market ?? null, updated: price?.updated ?? null, at: Date.now() };
+          const price = await TCG.getPrice(items[id], true);
+          if (!price) unavailable++;
+          prices[id] = { trend: price?.trend ?? null, avg7: price?.avg7 ?? null, updated: price?.updated ?? null, at: Date.now() };
         } catch (error) {
           failed++;
           firstError ||= error;
@@ -197,8 +199,10 @@
     busy = false;
     $("al-refresh").disabled = false;
     status.textContent = failed
-      ? L(`${failed} prijzen konden niet worden bijgewerkt. Controleer de API-configuratie of daglimiet.`, `${failed} prices could not be updated. Check the API configuration or daily limit.`)
-      : L("Prijzen bijgewerkt om ", "Prices updated at ") + new Date().toLocaleTimeString(I18N.lang === "nl" ? "nl-NL" : "en-GB");
+      ? L(`${failed} prijzen konden niet worden opgehaald. Controleer je verbinding.`, `${failed} prices could not be retrieved. Check your connection.`)
+      : unavailable
+        ? L(`Bijgewerkt; voor ${unavailable} kaarten heeft Cardmarket geen prijsgegevens.`, `Updated; Cardmarket has no price data for ${unavailable} cards.`)
+        : L("Prijzen bijgewerkt om ", "Prices updated at ") + new Date().toLocaleTimeString(I18N.lang === "nl" ? "nl-NL" : "en-GB");
     renderIfVisible();
   }
 

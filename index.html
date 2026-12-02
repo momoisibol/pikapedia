@@ -268,7 +268,7 @@
   <main id="view-cards" hidden>
     <div id="tcg-main">
       <h2 class="view-title" data-en="Pokémon cards &amp; their value">Pokémon kaarten &amp; hun waarde</h2>
-      <div class="live-bar center"><span data-en="Prices are updated daily. Open a card for its TCGplayer market price in USD.">Prijzen worden dagelijks bijgewerkt. Open een kaart voor de TCGplayer-marktprijs in USD.</span></div>
+      <div class="live-bar center"><span data-en="Cardmarket trend prices in euros, updated periodically. Open a card for averages and the latest source update.">Cardmarket-trendprijzen in euro's, periodiek bijgewerkt. Open een kaart voor gemiddelden en de laatste bronupdate.</span></div>
       <section id="tcg-latest-sets" aria-live="polite"></section>
 
       <form id="tcg-form" class="items-controls">
@@ -281,11 +281,11 @@
           <option value="num-desc" data-en="Card number: high to low">Kaartnummer: hoog naar laag</option>
           <option value="" data-en="Set order (no sorting)">Setvolgorde (niet sorteren)</option>
         </select>
-        <input id="tcg-price-min" type="number" min="0" step="0.01" placeholder="Min. $" data-en-placeholder="Min. $" aria-label="Minimumwaarde in Amerikaanse dollar" data-en-aria-label="Minimum value in US dollars">
-        <input id="tcg-price-max" type="number" min="0" step="0.01" placeholder="Max. $" data-en-placeholder="Max. $" aria-label="Maximumwaarde in Amerikaanse dollar" data-en-aria-label="Maximum value in US dollars">
+        <input id="tcg-price-min" type="number" min="0" step="0.01" placeholder="Min. €" data-en-placeholder="Min. €" aria-label="Minimumwaarde in euro" data-en-aria-label="Minimum value in euros">
+        <input id="tcg-price-max" type="number" min="0" step="0.01" placeholder="Max. €" data-en-placeholder="Max. €" aria-label="Maximumwaarde in euro" data-en-aria-label="Maximum value in euros">
         <button class="big-btn" type="submit" style="margin:0" data-en="Search">Zoeken</button>
       </form>
-      <p class="tcg-note tcg-price-note" data-en="Price filters use the daily TCGplayer market price in US dollars. Only the first 60 results are checked at a time; search for a smaller group to check other cards. Cards without a known price are excluded from price ranges.">Prijsfilters gebruiken de dagelijkse TCGplayer-marktprijs in Amerikaanse dollars. Per keer worden maximaal 60 resultaten gecontroleerd; zoek op een kleinere groep om andere kaarten te controleren. Kaarten zonder bekende prijs vallen buiten een prijsbereik.</p>
+      <p class="tcg-note tcg-price-note" data-en="Price filters use Cardmarket trend prices in euros. Only the first 60 results are checked at a time; search for a smaller group to check other cards. Cards without a known price are excluded from price ranges.">Prijsfilters gebruiken de Cardmarket-trendprijs in euro's. Per keer worden maximaal 60 resultaten gecontroleerd; zoek op een kleinere groep om andere kaarten te controleren. Kaarten zonder bekende prijs vallen buiten een prijsbereik.</p>
       <p id="tcg-status" class="status"></p>
       <div id="tcg-results" class="tcg-results"></div>
       <button id="tcg-more" class="big-btn more-btn" hidden data-en="Load more">Meer laden</button>
@@ -326,7 +326,7 @@
   </div>
 
   <footer>
-    <p data-en="Data from &lt;a href=&quot;https://pokeapi.co&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;PokéAPI&lt;/a&gt; and &lt;a href=&quot;https://tcgdex.dev&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;TCGdex&lt;/a&gt;. Card prices from &lt;a href=&quot;https://www.pokemonpricetracker.com&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;PokePriceTracker&lt;/a&gt; (TCGplayer). Pokémon is owned by Nintendo / Game Freak. Unofficial fan site.">Data van <a href="https://pokeapi.co" target="_blank" rel="noopener">PokéAPI</a> en <a href="https://tcgdex.dev" target="_blank" rel="noopener">TCGdex</a>. Kaartprijzen via <a href="https://www.pokemonpricetracker.com" target="_blank" rel="noopener">PokePriceTracker</a> (TCGplayer). Pokémon is eigendom van Nintendo / Game Freak. Onofficiële fansite.</p>
+    <p data-en="Data from &lt;a href=&quot;https://pokeapi.co&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;PokéAPI&lt;/a&gt; and &lt;a href=&quot;https://tcgdex.dev&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;TCGdex&lt;/a&gt;. Cardmarket prices from TCGdex. Pokémon is owned by Nintendo / Game Freak. Unofficial fan site.">Data van <a href="https://pokeapi.co" target="_blank" rel="noopener">PokéAPI</a> en <a href="https://tcgdex.dev" target="_blank" rel="noopener">TCGdex</a>. Cardmarket-prijzen via TCGdex. Pokémon is eigendom van Nintendo / Game Freak. Onofficiële fansite.</p>
     <nav><a href="over-ons.html">Over ons</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy</a> · <a href="disclaimer.html">Disclaimer</a> · <a href="#" data-cookie-settings>Cookie-instellingen</a></nav>
   </footer>
   </div>

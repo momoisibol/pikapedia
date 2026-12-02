@@ -3,6 +3,7 @@
   const L = (nl, en) => I18N.L(nl, en);
   const API = "https://api.tcgdex.net/v2/en";
   const REFRESH_MS = 24 * 60 * 60 * 1000;
+  const PRICE_CACHE_MS = 60 * 60 * 1000;
   const PAGE = 60;
   const CLASSIC_COLLECTION_IMAGES = [
     "4", "5", "11", "11g", "18", "19", "25", "33", "41", "43",
@@ -42,7 +43,7 @@
     return /^\d+$/.test(local) ? String(Number(local)) : local;
   };
 
-  const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const eur = new Intl.NumberFormat(I18N.lang === "en" ? "en-GB" : "nl-NL", { style: "currency", currency: "EUR" });
   const esc = PK.esc;
 
   let loaded = false;
@@ -92,56 +93,37 @@
     }
     return "";
   };
-  function tcgPlayerId(card) {
-    const variants = card.variants_detailed || [];
-    const variantId = variants
-      .map((variant) => variant.thirdParty?.tcgplayer || variant.pricing?.tcgplayer?.holofoil?.productId || variant.pricing?.tcgplayer?.normal?.productId)
-      .find((id) => id != null);
-    const topLevelId = Object.values(card.pricing?.tcgplayer || {})
-      .map((price) => price?.productId)
-      .find((id) => id != null);
-    const id = variantId ?? topLevelId;
-    return id != null && /^\d{1,15}$/.test(String(id)) ? String(id) : null;
-  }
-
   async function getPrice(card, refresh = false) {
     if (refresh) marketPriceCache.delete(card.id);
-    if (!marketPriceCache.has(card.id)) {
-      marketPriceCache.set(card.id, (async () => {
+    let cached = marketPriceCache.get(card.id);
+    if (cached && cached.expiresAt <= Date.now()) {
+      marketPriceCache.delete(card.id);
+      cached = null;
+    }
+    if (!cached) {
+      cached = { expiresAt: Date.now() + PRICE_CACHE_MS, promise: null };
+      cached.promise = (async () => {
         const detail = card.variants_detailed ? card : await getJSON(`/cards/${card.id}`);
-        const productId = tcgPlayerId(detail);
-        if (!productId) return null;
-
-        const response = await fetch(`/api/card-price?tcgPlayerId=${encodeURIComponent(productId)}`);
-        if (!response.ok) {
-          const message = response.status === 429
-            ? L("De dagelijkse limiet voor kaartprijzen is bereikt.", "The daily card price allowance has been reached.")
-            : response.status === 503
-              ? L("De kaartprijs-API is niet beschikbaar of niet goed ingesteld.", "The card price API is unavailable or not configured.")
-              : L("De kaartprijs kon niet worden opgehaald.", "The card price could not be retrieved.");
-          throw new Error(message);
-        }
-
-        const payload = await response.json();
-        const records = Array.isArray(payload.data) ? payload.data : [payload.data];
-        const record = records.find((entry) => String(entry?.tcgPlayerId) === productId);
-        const market = record?.prices;
+        const market = detail.pricing?.cardmarket;
         if (!market) return null;
         const amount = (value) => value != null && Number.isFinite(Number(value)) ? Number(value) : null;
+        const pick = (key) => amount(market[key]) ?? amount(market[`${key}-holo`]);
+        const trend = pick("trend") ?? pick("avg") ?? pick("low");
+        if (trend == null) return null;
         return {
-          market: amount(market.market),
-          low: amount(market.low),
-          sellers: amount(market.sellers),
-          listings: amount(market.listings),
-          printing: market.primaryPrinting || null,
-          updated: market.lastUpdated || null,
+          trend,
+          avg: pick("avg"),
+          low: pick("low"),
+          avg7: pick("avg7"),
+          updated: market.updated || null,
         };
       })().catch((error) => {
-        marketPriceCache.delete(card.id);
+        if (marketPriceCache.get(card.id) === cached) marketPriceCache.delete(card.id);
         throw error;
-      }));
+      });
+      marketPriceCache.set(card.id, cached);
     }
-    return marketPriceCache.get(card.id);
+    return cached.promise;
   }
 
   // ---------- Browse all cards + search ----------
@@ -184,7 +166,7 @@
         <button class="tcg-add${inAlbum ? " on" : ""}" data-add="${esc(c.id)}" title="${L("Aan album toevoegen", "Add to album")}">${inAlbum ? L("In album", "In album") : "+"}</button>
         ${image ? `<img loading="lazy" alt="${esc(c.name)}" src="${esc(image)}" onerror="this.outerHTML='&lt;div class=&quot;tcg-noimg&quot;&gt;TCG&lt;/div&gt;'">` : `<div class="tcg-noimg">TCG</div>`}
         <div>${esc(c.name)}</div><small>#${esc(c.localId ?? "")}</small>
-        <small class="tcg-market-price">${marketValue == null ? "–" : usd.format(marketValue)}</small>
+        <small class="tcg-market-price">${marketValue == null ? "–" : eur.format(marketValue)}</small>
       </div>`;
   };
 
@@ -200,7 +182,7 @@
           const value = await marketValue(card);
           marketPriceValues.set(card.id, value);
           const tile = [...$("tcg-results").querySelectorAll(".tcg-mini")].find((item) => item.dataset.id === card.id);
-          if (tile) tile.querySelector(".tcg-market-price").textContent = value == null ? "–" : usd.format(value);
+          if (tile) tile.querySelector(".tcg-market-price").textContent = value == null ? "–" : eur.format(value);
         } catch (error) {
           failed++;
           firstError ||= error;
@@ -242,7 +224,7 @@
   }
 
   async function marketValue(card) {
-    return (await getPrice(card))?.market ?? null;
+    return (await getPrice(card))?.trend ?? null;
   }
 
   async function applyPriceOptions(setId, runId) {
@@ -394,10 +376,10 @@
     }
     if (openId !== card.id) return;
     const previous = lastPrice[card.id];
-    const direction = previous != null && price?.market != null && previous !== price.market
-      ? (price.market > previous ? "up" : "down")
+    const direction = previous != null && price?.trend != null && previous !== price.trend
+      ? (price.trend > previous ? "up" : "down")
       : "";
-    if (price?.market != null) lastPrice[card.id] = price.market;
+    if (price?.trend != null) lastPrice[card.id] = price.trend;
     const box = (label, val, cls = "") => `<div class="tcg-box ${cls}"><span>${label}</span><b>${val}</b></div>`;
     const updated = price?.updated
       ? new Date(price.updated).toLocaleString(I18N.lang === "nl" ? "nl-NL" : "en-GB")
@@ -413,15 +395,14 @@
           <p class="tcg-sub">${esc(card.set?.name || "")} · #${esc(card.localId)}${card.rarity ? " · " + esc(card.rarity) : ""}</p>
           <button class="big-btn album-btn${owned ? " owned" : ""}" id="tcg-album-btn" style="margin-left:0">${owned ? L(`In je album (${owned}x) – nog een toevoegen`, `In your album (${owned}x) – add another`) : L("+ Toevoegen aan mijn album", "+ Add to my album")}</button>
           <div class="tcg-boxes">
-            ${price?.market != null ? box(L("Marktprijs (USD)", "Market price (USD)"), usd.format(price.market), "main " + direction) : ""}
-            ${price?.low != null ? box(L("Laagste", "Lowest"), usd.format(price.low)) : ""}
-            ${price?.sellers != null ? box(L("Verkopers", "Sellers"), String(price.sellers)) : ""}
-            ${price?.listings != null ? box(L("Aanbiedingen", "Listings"), String(price.listings)) : ""}
-            ${price?.printing ? box(L("Druk", "Printing"), esc(price.printing)) : ""}
+            ${price?.trend != null ? box(L("Cardmarket-trendprijs (EUR)", "Cardmarket trend price (EUR)"), eur.format(price.trend), "main " + direction) : ""}
+            ${price?.avg != null ? box(L("Gemiddelde", "Average"), eur.format(price.avg)) : ""}
+            ${price?.low != null ? box(L("Laagste", "Lowest"), eur.format(price.low)) : ""}
+            ${price?.avg7 != null ? box(L("7-daags gemiddelde", "7-day average"), eur.format(price.avg7)) : ""}
           </div>
           ${price
-            ? `<p class="tcg-note">${L("Bron: PokePriceTracker / TCGplayer. Prijzen worden dagelijks bijgewerkt. Laatste bronupdate:", "Source: PokePriceTracker / TCGplayer. Prices update daily. Last source update:")} ${esc(updated)}.</p>`
-            : `<p class="tcg-note" role="status">${priceError ? esc(priceError.message) : L("Voor deze kaart is geen TCGplayer-prijs beschikbaar.", "No TCGplayer price is available for this card.")}</p>`}
+            ? `<p class="tcg-note">${L("Bron: TCGdex / Cardmarket. Prijzen worden periodiek bijgewerkt. Laatste bronupdate:", "Source: TCGdex / Cardmarket. Prices are updated periodically. Last source update:")} ${esc(updated)}.</p>`
+            : `<p class="tcg-note" role="status">${priceError ? esc(priceError.message) : L("Voor deze kaart is geen Cardmarket-prijs beschikbaar.", "No Cardmarket price is available for this card.")}</p>`}
         </div>
       </div>`;
     lastCard = card;
@@ -500,7 +481,7 @@
     el.classList.remove("show");
   });
 
-  window.TCG = { openCard: (id) => { init(); return openCard(id); }, getJSON, getPrice, usd, img, esc };
+  window.TCG = { openCard: (id) => { init(); return openCard(id); }, getJSON, getPrice, eur, img, esc };
 
   document.querySelector('.tab[data-view="cards"]').addEventListener("click", (e) => { if (e.isTrusted) { if (!$("tcg-detail").hidden) closeCard(); } init(); });
   $("tcg-results").addEventListener("click", (e) => {

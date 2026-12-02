@@ -35,13 +35,13 @@
 
     const albumValue = readStored("pokeAlbum", {});
     const album = albumValue && typeof albumValue === "object" && !Array.isArray(albumValue) ? albumValue : {};
-    const pricesValue = readStored("pokeAlbumPrices-v4", {});
+    const pricesValue = readStored("pokeAlbumPrices-v5", {});
     const prices = pricesValue && typeof pricesValue === "object" && !Array.isArray(pricesValue) ? pricesValue : {};
     const albumCards = Object.values(album);
     const albumCount = albumCards.reduce((sum, card) => sum + Math.max(0, Number(card?.qty) || 0), 0);
     const albumWorth = albumCards.reduce((sum, card) => {
-      const market = prices[card?.id]?.market;
-      const price = market == null ? NaN : Number(market);
+      const trend = prices[card?.id]?.trend;
+      const price = trend == null ? NaN : Number(trend);
       return Number.isFinite(price) ? sum + price * Math.max(0, Number(card?.qty) || 0) : sum;
     }, 0);
 
@@ -74,7 +74,7 @@
     const number = (value) => new Intl.NumberFormat(I18N.lang === "en" ? "en-US" : "nl-NL").format(value);
     const currency = new Intl.NumberFormat(I18N.lang === "en" ? "en-US" : "nl-NL", {
       style: "currency",
-      currency: "USD",
+      currency: "EUR",
     }).format(albumWorth);
 
     return {
