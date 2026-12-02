@@ -41,7 +41,11 @@
 
   function renderEditor() {
     $("cl-editor").innerHTML = `
-      <button class="back-btn" id="cl-back" style="max-width:none">${L("← Terug naar kleurplaten", "← Back to coloring pages")}</button>
+      <div class="cl-editor-heading">
+        <button class="back-btn" id="cl-back" style="max-width:none">${L("← Terug naar kleurplaten", "← Back to coloring pages")}</button>
+        <button class="wt-chip" id="cl-fullscreen" type="button" aria-pressed="false">${L("⛶ Volledig scherm", "⛶ Full screen")}</button>
+        <span id="cl-fullscreen-status" class="cl-fullscreen-status" role="status" aria-live="polite"></span>
+      </div>
       <div class="cl-layout">
         <div class="cl-tools">
           <div class="cl-row">${["brush", "fill", "eraser"].map((t) => `<button class="wt-chip${tool === t ? " active" : ""}" data-tool="${t}">${{ brush: L("Penseel", "Brush"), fill: L("Vullen", "Fill"), eraser: L("Gum", "Eraser") }[t]}</button>`).join("")}</div>
@@ -54,7 +58,7 @@
           <label class="cl-opt">${L("Detail van de lijnen", "Line detail")}: ${sel("cl-detail", detail, [[300, L("Eenvoudig (voor kleintjes)", "Simple (for little ones)")], [140, L("Normaal", "Normal")], [80, L("Veel detail", "Detailed")]])}</label>
           <label class="cl-opt">${L("Lijndikte", "Line thickness")}: ${sel("cl-thick", thick, [[0, L("Dun", "Thin")], [1, L("Normaal", "Normal")], [2, L("Dik", "Thick")]])}</label>
           </details>
-          <label class="cl-size">${L("Dikte", "Size")}: <input type="range" id="cl-size" min="3" max="50" value="${size}"></label>
+          <label class="cl-size">${L("Dikte", "Size")}: <output id="cl-size-value">${size}</output><input type="range" id="cl-size" min="3" max="50" value="${size}"></label>
           <div class="cl-row">
             <button class="wt-chip" id="cl-undo">↶ ${L("Ongedaan", "Undo")}</button>
             <button class="wt-chip" id="cl-clear">${L("Wissen", "Clear")}</button>
@@ -148,7 +152,7 @@
     }
     barrier = b;
 
-    $("cl-stage").innerHTML = `<canvas id="cl-color" width="${SIZE}" height="${SIZE}"></canvas><canvas id="cl-line" width="${SIZE}" height="${SIZE}"></canvas>`;
+    $("cl-stage").innerHTML = `<canvas id="cl-color" width="${SIZE}" height="${SIZE}"></canvas><canvas id="cl-line" width="${SIZE}" height="${SIZE}"></canvas><div id="cl-brush-preview" class="cl-brush-preview" aria-hidden="true" hidden></div>`;
     cc = $("cl-color"); lc = $("cl-line");
     cctx = cc.getContext("2d", { willReadFrequently: true });
     lctx = lc.getContext("2d");
@@ -205,9 +209,14 @@
 
   function bindCanvas() {
     lc.style.pointerEvents = "none";
+    cc.addEventListener("pointermove", updateBrushPreview);
+    cc.addEventListener("pointerleave", () => {
+      $("cl-brush-preview").hidden = true;
+    });
     cc.addEventListener("pointerdown", (e) => {
       const [x, y] = pos(e);
       if (tool === "fill") return fill(x, y);
+      updateBrushPreview(e);
       snapshot();
       drawing = true;
       last = [x, y];
@@ -223,6 +232,19 @@
     const stop = () => { drawing = false; };
     cc.addEventListener("pointerup", stop);
     cc.addEventListener("pointercancel", stop);
+  }
+
+  function updateBrushPreview(e) {
+    const preview = $("cl-brush-preview");
+    if (tool === "fill") { preview.hidden = true; return; }
+    const rect = cc.getBoundingClientRect();
+    const diameter = (size * rect.width) / SIZE;
+    preview.style.width = `${Math.max(8, diameter)}px`;
+    preview.style.height = `${Math.max(8, diameter)}px`;
+    preview.style.left = `${e.clientX - rect.left}px`;
+    preview.style.top = `${e.clientY - rect.top}px`;
+    preview.style.setProperty("--cl-brush-color", tool === "eraser" ? "#fff" : color);
+    preview.hidden = false;
   }
 
   function stroke(x1, y1, x2, y2) {
@@ -284,14 +306,34 @@
     const card = t.closest(".cl-card");
     if (card) return load(Number(card.dataset.id));
     if (t.closest("#cl-back")) { $("cl-editor").hidden = true; showGallery(galleryMode); return; }
+    if (t.closest("#cl-fullscreen")) {
+      const editor = $("cl-editor");
+      const status = $("cl-fullscreen-status");
+      if (document.fullscreenElement === editor) {
+        document.exitFullscreen().catch(() => { status.textContent = L("Volledig scherm sluiten is niet gelukt.", "Could not exit full screen."); });
+      } else if (editor.requestFullscreen) {
+        editor.requestFullscreen().catch(() => { status.textContent = L("Volledig scherm openen is niet gelukt.", "Could not enter full screen."); });
+      } else {
+        status.textContent = L("Volledig scherm wordt niet ondersteund door deze browser.", "Full screen is not supported by this browser.");
+      }
+      return;
+    }
     const tl = t.closest("[data-tool]");
-    if (tl) { tool = tl.dataset.tool; document.querySelectorAll("[data-tool]").forEach((b) => b.classList.toggle("active", b === tl)); return; }
+    if (tl) {
+      tool = tl.dataset.tool;
+      const preview = $("cl-brush-preview");
+      if (preview) preview.hidden = true;
+      document.querySelectorAll("[data-tool]").forEach((b) => b.classList.toggle("active", b === tl));
+      return;
+    }
     const sw = t.closest("[data-color]");
     if (sw) {
       color = sw.dataset.color;
       if (tool === "eraser") { tool = "brush"; document.querySelectorAll("[data-tool]").forEach((b) => b.classList.toggle("active", b.dataset.tool === "brush")); }
       document.querySelectorAll(".cl-sw").forEach((b) => b.classList.toggle("on", b === sw));
       $("cl-custom").value = color;
+      const preview = $("cl-brush-preview");
+      if (preview) preview.style.setProperty("--cl-brush-color", color);
       return;
     }
     if (t.closest("#cl-undo")) { const s = undo.pop(); if (s) cctx.putImageData(s, 0, 0); return; }
@@ -316,8 +358,31 @@
     }
   });
   $("view-coloring").addEventListener("input", (e) => {
-    if (e.target.id === "cl-size") size = Number(e.target.value);
-    if (e.target.id === "cl-custom") { color = e.target.value; document.querySelectorAll(".cl-sw").forEach((b) => b.classList.remove("on")); }
+    if (e.target.id === "cl-size") {
+      size = Number(e.target.value);
+      $("cl-size-value").value = String(size);
+      const preview = $("cl-brush-preview");
+      if (preview && !preview.hidden) {
+        const diameter = (size * cc.getBoundingClientRect().width) / SIZE;
+        preview.style.width = `${Math.max(8, diameter)}px`;
+        preview.style.height = `${Math.max(8, diameter)}px`;
+      }
+    }
+    if (e.target.id === "cl-custom") {
+      color = e.target.value;
+      document.querySelectorAll(".cl-sw").forEach((b) => b.classList.remove("on"));
+      const preview = $("cl-brush-preview");
+      if (preview) preview.style.setProperty("--cl-brush-color", color);
+    }
+  });
+
+  document.addEventListener("fullscreenchange", () => {
+    const active = document.fullscreenElement === $("cl-editor");
+    const button = $("cl-fullscreen");
+    if (!button) return;
+    button.setAttribute("aria-pressed", String(active));
+    button.textContent = active ? L("⛶ Volledig scherm sluiten", "⛶ Exit full screen") : L("⛶ Volledig scherm", "⛶ Full screen");
+    $("cl-fullscreen-status").textContent = "";
   });
 
   document.querySelector('.tab[data-view="coloring"]').addEventListener("click", () => { $("cl-editor").hidden = true; showGallery(galleryMode); });
