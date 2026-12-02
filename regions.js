@@ -6,16 +6,18 @@
   const ART = PK.ART;
 
   const REGIONS = [
-    { id: "kanto", n: 1, name: "Kanto", art: [3, 6, 9], pref: ["firered", "red", "yellow", "blue", "leafgreen", "lets-go-pikachu"] },
-    { id: "johto", n: 2, name: "Johto", art: [154, 157, 160], pref: ["heartgold", "gold", "crystal", "silver", "soulsilver"] },
-    { id: "hoenn", n: 3, name: "Hoenn", art: [254, 257, 260], pref: ["emerald", "ruby", "omega-ruby", "sapphire", "alpha-sapphire"] },
-    { id: "sinnoh", n: 4, name: "Sinnoh", art: [389, 392, 395], pref: ["platinum", "diamond", "pearl", "brilliant-diamond"] },
-    { id: "unova", n: 5, name: "Unova", art: [497, 500, 503], pref: ["black-2", "black", "white", "white-2"] },
-    { id: "kalos", n: 6, name: "Kalos", art: [652, 655, 658], pref: ["x", "y"] },
-    { id: "alola", n: 7, name: "Alola", art: [724, 727, 730], pref: ["ultra-sun", "sun", "moon", "ultra-moon"] },
-    { id: "galar", n: 8, name: "Galar", art: [812, 815, 818], pref: ["sword", "shield"] },
-    { id: "hisui", n: 9, name: "Hisui", art: [905, 899, 903], pref: ["legends-arceus"] },
-    { id: "paldea", n: 10, name: "Paldea", art: [908, 911, 914], pref: ["scarlet", "violet"] },
+    { id: "kanto", n: 1, name: "Kanto", art: [3, 6, 9], map: "kanto.jpg", gen: 1, desc: ["De eerste regio van de Pokémon-reeks.", "The original region where the Pokémon journey began."], pref: ["firered", "red", "yellow", "blue", "leafgreen", "lets-go-pikachu"] },
+    { id: "johto", n: 2, name: "Johto", art: [154, 157, 160], map: "johto.jpg", gen: 2, desc: ["Een regio vol tradities, legendes en dagenlengte.", "Ancient traditions meet new discoveries."], pref: ["heartgold", "gold", "crystal", "silver", "soulsilver"] },
+    { id: "hoenn", n: 3, name: "Hoenn", art: [254, 257, 260], map: "hoenn.jpg", gen: 3, desc: ["Een tropische kustregio met zeeën en vulkanen.", "Tropical seas, contests, and legendary weather."], pref: ["emerald", "ruby", "omega-ruby", "sapphire", "alpha-sapphire"] },
+    { id: "sinnoh", n: 4, name: "Sinnoh", art: [389, 392, 395], map: "sinnoh.jpg", gen: 4, desc: ["Besneeuwde toppen, mystieke meren en Mount Coronet.", "Mythical lakes and Mount Coronet."], pref: ["platinum", "diamond", "pearl", "brilliant-diamond"] },
+    { id: "unova", n: 5, name: "Unova", art: [497, 500, 503], map: "unova.jpg", gen: 5, desc: ["Een moderne regio, geïnspireerd op New York.", "A modern region inspired by New York."], pref: ["black-2", "black", "white", "white-2"] },
+    { id: "kalos", n: 6, name: "Kalos", art: [652, 655, 658], map: "kalos.jpg", gen: 6, desc: ["Elegante steden, sterrenbeelden en Mega Evolutie.", "Beauty, elegance, and Mega Evolution."], pref: ["x", "y"] },
+    { id: "alola", n: 7, name: "Alola", art: [724, 727, 730], map: "alola.jpg", gen: 7, desc: ["Tropische eilanden, Z-Moves en eilanduitdagingen.", "Island challenges and Z-Moves."], pref: ["ultra-sun", "sun", "moon", "ultra-moon"] },
+    { id: "galar", n: 8, name: "Galar", art: [812, 815, 818], map: "galar.jpg", gen: 8, desc: ["Industrie, stadiums en Dynamax-batalen.", "Industrial towns, stadium battles, and Dynamax."], pref: ["sword", "shield"] },
+    { id: "hisui", n: 9, name: "Hisui", art: [905, 899, 903], map: "hisui.jpg", gen: 8, desc: ["Het ruige Sinnoh van lang geleden.", "Sinnoh's ancient frontier."], pref: ["legends-arceus"] },
+    { id: "paldea", n: 10, name: "Paldea", art: [908, 911, 914], map: "paldea.jpg", gen: 9, desc: ["Een open wereld vol paden, steden en mysteries.", "An open-world region with three adventures."], pref: ["scarlet", "violet"] },
+    { id: "lumiose-za", n: 11, name: "Lumiose City", art: [6, 3, 9], map: "lumiose-za.jpg", gen: "Region", desc: ["Het hart van Kalos, opnieuw ontworpen.", "The heart of Kalos, rebuilt for a new adventure."], pref: ["x", "y"], special: true },
+    { id: "winds-and-waves", n: 12, name: "???", art: [25, 133, 448], map: "winds-and-waves.jpg", gen: 10, desc: ["Een nieuwe regio komt eraan.", "Coming soon — a brand new region."], pref: [], comingSoon: true },
   ];
   const METHOD_NL = {
     walk: "Lopen (gras/grot)", surf: "Surfen", "old-rod": "Oude hengel", "good-rod": "Goede hengel", "super-rod": "Super hengel",
@@ -137,12 +139,25 @@
   // ----- Overzicht van alle regio's -----
   function renderMain() {
     $("rg-main").innerHTML = `
-      <h2 class="view-title">${L("Regio's & routes", "Regions & routes")}</h2>
-      <p class="wt-lead">${L("Kies een regio om alle routes, steden en grotten te zien met de Pokémon die je er kunt vangen en de belangrijkste trainers.", "Pick a region to see all routes, cities and caves with the Pokémon you can catch and the key trainers.")}</p>
-      <div class="wt-grid">${REGIONS.map((r) => `
-        <button class="wt-card" data-region="${r.id}">
-          <div class="wt-art">${r.art.map((i) => `<img loading="lazy" alt="" src="${ART(i)}">`).join("")}</div>
-          <div class="wt-card-body"><b>${r.name}</b><span>${L("Generatie", "Generation")} ${r.id === "hisui" ? 8 : r.n <= 9 ? r.n : 9}</span></div>
+      <div class="rg-world-heading">
+        <div>
+          <p class="rg-eyebrow">${L("Regio-atlas", "Region atlas")}</p>
+          <h2 class="view-title">${L("De Pokémonwereld", "The Pokémon World")}</h2>
+          <p class="wt-lead">${L("Kies een regio om de kaart, routes, locaties en Pokémon te bekijken.", "Pick a region to view its map, routes, locations and Pokémon.")}</p>
+        </div>
+        <button class="rg-browse-btn" type="button" id="rg-browse-locations">${L("Bekijk alle locaties", "Browse all locations")} <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="rg-region-grid">${REGIONS.map((r) => `
+        <button class="rg-region-card${r.comingSoon ? " rg-region-coming" : ""}" data-region="${r.id}" ${r.comingSoon ? 'aria-label="' + L("Nieuwe regio — binnenkort beschikbaar", "New region — coming soon") + '"' : ""}>
+          <div class="rg-region-map">
+            <img loading="lazy" alt="${PK.esc(r.name)} ${L("regiokaart", "region map")}" src="https://pikapedia.com/maps/${PK.esc(r.map)}" onerror="this.hidden=true">
+            <span class="rg-generation">${typeof r.gen === "number" ? L("Generatie", "Generation") + " " + r.gen : r.gen}</span>
+            ${r.comingSoon ? '<span class="rg-coming-badge">' + L("Binnenkort", "Coming soon") + '</span>' : ""}
+          </div>
+          <div class="rg-region-body">
+            <h3>${PK.esc(r.name)}</h3>
+            <p>${L(r.desc[0], r.desc[1])}</p>
+          </div>
         </button>`).join("")}</div>`;
   }
 
@@ -428,7 +443,22 @@
 
   $("view-regions").addEventListener("click", (e) => {
     const card = e.target.closest("[data-region]");
-    if (card && card.closest("#rg-main")) return showRegion(REGIONS.find((r) => r.id === card.dataset.region));
+    if (card && card.closest("#rg-main")) {
+      const selected = REGIONS.find((r) => r.id === card.dataset.region);
+      if (selected?.comingSoon) return;
+      if (selected?.special) return showRegion(REGIONS.find((r) => r.id === "kalos"));
+      return showRegion(selected);
+    }
+    if (e.target.closest("#rg-browse-locations")) {
+      const tree = $("region-tree");
+      if (tree.hidden) tree.hidden = false;
+      const first = tree.querySelector(".tree-folder");
+      if (first) {
+        first.scrollIntoView({ behavior: "smooth", block: "center" });
+        first.focus();
+      }
+      return;
+    }
     const l = e.target.closest(".rg-loc, .rg-gym, .rg-pokemon-location");
     if (l) return showLocation(region, l.dataset.slug);
     const go = e.target.closest("[data-go]");

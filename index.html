@@ -218,8 +218,11 @@
   </main>
 
   <main id="view-characters" hidden>
-    <h2 class="view-title" data-en="Pokémon game characters">Pokémon-personages</h2>
-    <p class="wt-lead" data-en="Meet the best-known rivals, heroes, professors, villains and champions from the main Pokémon games. Stories include spoilers; Pokémon shown are notable examples, as teams can change by game or player choice.">Ontmoet de bekendste rivalen, helden, professoren, schurken en kampioenen uit de Pokémon-hoofdgames. De verhalen bevatten spoilers; de getoonde Pokémon zijn bekende voorbeelden, want teams verschillen per game of spelerskeuze.</p>
+    <div class="character-heading">
+      <p class="character-eyebrow" data-en="Character index">Personage-index</p>
+      <h2 class="view-title" data-en="All Pokémon Characters">Alle Pokémon-personages</h2>
+      <p class="wt-lead" data-en="Meet the heroes, rivals, professors, villains and Champions from every Pokémon region.">Ontmoet helden, rivalen, professoren, schurken en kampioenen uit elke Pokémon-regio.</p>
+    </div>
     <div class="character-controls">
       <input id="character-search" type="search" placeholder="Zoek een personage, game of Pokémon..." data-en-placeholder="Search a character, game, or Pokémon..." autocomplete="off">
       <select id="character-gen" aria-label="Filter op generatie" data-en-aria-label="Filter by generation">
@@ -233,6 +236,15 @@
         <option value="7" data-en="Generation 7 · Alola">Generatie 7 · Alola</option>
         <option value="8" data-en="Generation 8 · Galar">Generatie 8 · Galar</option>
         <option value="9" data-en="Generation 9 · Paldea">Generatie 9 · Paldea</option>
+      </select>
+      <select id="character-role" aria-label="Filter op rol" data-en-aria-label="Filter by role">
+        <option value="all" data-en="All roles">Alle rollen</option>
+        <option value="main" data-en="Player characters">Hoofdpersonages</option>
+        <option value="rival" data-en="Rivals">Rivalen</option>
+        <option value="gym" data-en="Gym Leaders">Gym Leaders</option>
+        <option value="champion" data-en="Champions">Kampioenen</option>
+        <option value="villain" data-en="Villains">Schurken</option>
+        <option value="professor" data-en="Professors">Professoren</option>
       </select>
     </div>
     <p id="character-status" class="status" aria-live="polite"></p>

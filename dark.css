@@ -379,6 +379,13 @@ html[data-theme="dark"] body :is(.rg-map-card, .rg-item-guide, .rg-pokemon-finde
   background: #252833;
   border-color: #8e44ff;
 }
+html[data-theme="dark"] body :is(.rg-region-card, .rg-browse-btn) {
+  background: #252833;
+  color: #f3f4f8;
+  box-shadow: 0 6px 22px rgba(0,0,0,.28);
+}
+html[data-theme="dark"] body .rg-region-body h3,
+html[data-theme="dark"] body .rg-browse-btn { color: #f3f4f8; }
 html[data-theme="dark"] body .rg-pokemon-finder input {
   color: #f3f4f8;
   background: #1c1e26;
@@ -389,10 +396,9 @@ html[data-theme="dark"] body .network-status {
   background: #422006;
   border-color: #fb923c;
 }
-html[data-theme="dark"] body .character-card,
 html[data-theme="dark"] body .character-controls input,
 html[data-theme="dark"] body .character-controls select { filter: invert(1) hue-rotate(180deg); }
-html[data-theme="dark"] body .character-card img { filter: invert(1) hue-rotate(180deg); }
+html[data-theme="dark"] body .character-pokemon { background: #343746; border-color: #5b4d73; }
 html[data-theme="dark"] body .rg-map .rg-cat small {
   color: #f3f4f8;
   background: #3a3150;

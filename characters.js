@@ -93,8 +93,21 @@
   function render() {
     const query = $("character-search").value.trim().toLocaleLowerCase();
     const generation = $("character-gen").value;
+    const roleFilter = $("character-role")?.value || "all";
     const matches = CHARACTERS.filter((character) => {
       if (generation !== "all" && String(character.gen) !== generation) return false;
+      if (roleFilter !== "all") {
+        const role = text(character.role).toLocaleLowerCase();
+        const matchRole =
+          roleFilter === "main" ? /hoofdpersonage|player character/.test(role)
+            : roleFilter === "rival" ? /rivaal|rival/.test(role)
+            : roleFilter === "gym" ? /gym leader|gym leader/.test(role)
+            : roleFilter === "champion" ? /kampioen|champion/.test(role)
+            : roleFilter === "villain" ? /leider|leader|team|schurk|villain/.test(role)
+            : roleFilter === "professor" ? /professor|onderzoeker|researcher/.test(role)
+            : true;
+        if (!matchRole) return false;
+      }
       const searchable = [
         character.name, character.region, text(character.role), text(character.games),
         text(character.story), ...character.team.map(([name]) => name),
@@ -129,17 +142,27 @@
         const firstPortraitUrl = firstPortrait ? `${TRAINER_SPRITE_BASE}${firstPortrait.file}` : "";
         return `
         <article class="character-card" style="--character-color:${character.color}">
-          <div class="character-art-row"><div class="character-portraits">${portraits}</div></div>
-          <h3><button type="button" class="character-title-button" data-character-zoom="${firstPortraitUrl}" data-character-name="${PK.esc(character.name)}" aria-label="${PK.esc(text(`Vergroot portret: ${character.name}`, `Enlarge portrait: ${character.name}`))}">${PK.esc(character.name)}</button></h3>
-          <small class="character-meta">${PK.esc(text(character.role))} · ${PK.esc(character.region)} · ${text(`Generatie ${character.gen}`, `Generation ${character.gen}`)}</small>
-          <small class="character-meta">${PK.esc(text(character.games))}</small>
-          <p>${PK.esc(text(character.story))}</p>
-          <b>${text("Bekende Pokémon (voorbeelden):", "Notable Pokémon (examples):")}</b>
-          <div class="character-team">${character.team.map(([name, id]) => `
-            <button type="button" class="character-pokemon" data-pokemon-zoom="${PK.ART(id)}" data-pokemon-name="${PK.esc(name)}" aria-label="${PK.esc(text(`Vergroot ${name}`, `Enlarge ${name}`))}">
-              <img src="${PK.ART(id)}" alt="" loading="lazy"><span>${PK.esc(name)}</span>
-            </button>
-          `).join("")}</div>
+          <div class="character-card-top">
+            <div class="character-art-row"><div class="character-portraits">${portraits}</div></div>
+            <div class="character-badges">
+              <span>${PK.esc(character.region)}</span>
+              <span>${text(`Generatie ${character.gen}`, `Generation ${character.gen}`)}</span>
+            </div>
+          </div>
+          <div class="character-card-body">
+            <h3><button type="button" class="character-title-button" data-character-zoom="${firstPortraitUrl}" data-character-name="${PK.esc(character.name)}" aria-label="${PK.esc(text(`Vergroot portret: ${character.name}`, `Enlarge portrait: ${character.name}`))}">${PK.esc(character.name)}</button></h3>
+            <p class="character-role">${PK.esc(text(character.role))}</p>
+            <small class="character-meta">${PK.esc(text(character.games))}</small>
+            <p class="character-story">${PK.esc(text(character.story))}</p>
+          </div>
+          <div class="character-team-footer">
+            <b>${text("Gebruikt Pokémon:", "Uses Pokémon:")}</b>
+            <div class="character-team">${character.team.map(([name, id]) => `
+              <button type="button" class="character-pokemon" data-pokemon-zoom="${PK.ART(id)}" data-pokemon-name="${PK.esc(name)}" aria-label="${PK.esc(text(`Vergroot ${name}`, `Enlarge ${name}`))}">
+                <img src="${PK.ART(id)}" alt="" loading="lazy"><span>${PK.esc(name)}</span>
+              </button>
+            `).join("")}</div>
+          </div>
         </article>`;
       }).join("")
       : `<p class="status">${text("Geen personages gevonden. Probeer een andere zoekopdracht of generatie.", "No characters found. Try another search or generation.")}</p>`;
@@ -192,6 +215,7 @@
 
   $("character-search").addEventListener("input", render);
   $("character-gen").addEventListener("change", render);
+  $("character-role")?.addEventListener("change", render);
   document.addEventListener("langchange", () => {
     zoomTrigger = null;
     render();
