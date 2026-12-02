@@ -115,7 +115,7 @@
         <div class="home-hero-text">
           <a class="home-contact-link" href="contact.html">${L("Contact", "Contact")}</a>
           <h1><span class="ball"></span> ${L("Welkom in de wereld van Pokémon", "Welcome to the world of Pokémon")}</h1>
-          <p>${L("Pokédex, walkthroughs, routes, Elite Four, kaartwaarden en meer – alles voor trainers op één plek.", "Pokédex, walkthroughs, routes, Elite Four, card values and more – everything for trainers in one place.")}</p>
+          <p>${L("Pokédex, walkthroughs, routes, Elite Four en meer – alles voor trainers op één plek.", "Pokédex, walkthroughs, routes, Elite Four, and more – everything for trainers in one place.")}</p>
           <div class="home-cta">
             <button class="big-btn" data-go="pokedex">${L("Open de Pokédex", "Open the Pokédex")}</button>
             <button class="big-btn secondary" data-go="walkthrough">${L("Bekijk walkthroughs", "Browse walkthroughs")}</button>
@@ -128,7 +128,7 @@
         <section class="home-search" aria-labelledby="home-search-title">
           <div class="home-search-copy">
             <h2 id="home-search-title">${L("Zoek alles op de website", "Search the whole website")}</h2>
-            <p>${L("Pokémon, games, routes, items, kaarten en meer.", "Pokémon, games, routes, items, cards, and more.")}</p>
+            <p>${L("Pokémon, games, routes, items en meer.", "Pokémon, games, routes, items, and more.")}</p>
           </div>
           <div class="gs home-search-control">
             <label class="gs-field" for="home-gs-q">
@@ -171,8 +171,6 @@
           ${go("characters", "Personages", "Characters", "Ontdek de bekendste trainers, rivalen en verhalen.", "Meet the best-known trainers, rivals, and stories.")}
           ${go("emulator", "GBA-emulator", "GBA emulator", "Bekijk de emulatorpagina en beschikbare downloads.", "Visit the emulator page and available downloads.")}
           ${go("elite", "Elite Four", "Elite Four", "Teams van de Elite Four en kampioenen + tips.", "Elite Four and champion teams + tips.")}
-          ${go("cards", "Kaartwaarde", "Card values", "Alle kaarten doorzoeken met actuele prijzen.", "Search every card with live prices.")}
-          ${go("album", "Kaartalbum", "Card album", "Bewaar je collectie en zie wat ze waard is.", "Track your collection and see what it is worth.")}
           ${go("game", "Wie is deze Pokémon?", "Who's that Pokémon?", "Raad het silhouet, kies je generaties.", "Guess the silhouette, pick your generations.")}
           ${go("items", "Items", "Items", "Zoek elk item en lees wat het doet.", "Look up any item and read what it does.")}
           ${go("tools", "Trainer-tools", "Trainer tools", "Teambuilder, typetabel en shiny-teller.", "Team builder, type chart and shiny counter.")}

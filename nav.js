@@ -1,6 +1,16 @@
 // Navigatie tussen de weergaven (zijmenu) en de paginatitel.
 (() => {
   const $ = (id) => document.getElementById(id);
+  try {
+    ["pokeAlbum", "pokeAlbumPrices-v5", "pokeAlbumHistory-v3", "pokemon-tcg-deck-v1", "tcg-global-price-cache-v1"]
+      .forEach((key) => localStorage.removeItem(key));
+    for (let index = localStorage.length - 1; index >= 0; index--) {
+      const key = localStorage.key(index);
+      if (key?.startsWith("tcg-master-checklist-")) localStorage.removeItem(key);
+    }
+  } catch (error) {
+    console.warn("Could not clear data for removed card features.", error);
+  }
   const TITLES = {
     home: ["Pikapedia", "Pikapedia"],
     dashboard: ["Trainer-dashboard", "Trainer dashboard"],
@@ -9,9 +19,6 @@
     walkthrough: ["Walkthrough", "Walkthrough"],
     characters: ["Pokémon-personages", "Pokémon characters"],
     elite: ["Elite Four & Kampioenen", "Elite Four & Champions"],
-    cards: ["Kaartwaarde", "Card values"],
-    album: ["Kaartalbum", "Card album"],
-    tcg: ["Pokémon TCG", "Pokémon TCG"],
     items: ["Items", "Items"],
     game: ["Wie is deze Pokémon?", "Who's that Pokémon?"],
     tools: ["Trainer-tools", "Trainer tools"],

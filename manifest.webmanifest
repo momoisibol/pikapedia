@@ -1,7 +1,7 @@
 {
   "name": "Pikapedia",
   "short_name": "Pikapedia",
-  "description": "Pokédex, kaartwaarde, walkthroughs en trainer-tools.",
+  "description": "Pokédex, walkthroughs en trainer-tools.",
   "lang": "nl",
   "start_url": "./index.html",
   "scope": "./",

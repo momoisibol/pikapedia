@@ -208,7 +208,7 @@ window.ARTICLES_MORE = {
       <li>Kaarten van de eerste druk (<b>1st Edition</b>) uit de Base Set zijn zeldzaam.</li>
       <li>Je kunt kaarten laten beoordelen (graderen) door bedrijven zoals PSA.</li>
     </ul>
-    <p>Met het Kaartalbum kun je bijhouden welke kaarten je hebt en wat ze samen waard zijn.</p>`,
+    <p>Bewaar kaarten die je verzamelt in sleeves en een map, en controleer de conditie voordat je ze ruilt of verkoopt.</p>`,
 };
 
 (() => {
@@ -601,16 +601,16 @@ window.ARTICLES_MORE = {
       <p>De vrachtwagen bestaat als decoratief object, maar het verhaal dat er een Mew onder zit is geen normale verborgen vangst in de oorspronkelijke games. Veel mythen zijn ontstaan doordat spelers elkaar verhalen doorgaven voordat informatie makkelijk te controleren was. Dat maakt ze leuke folklore, maar geen officiële spelinstructie.</p>`,
     "printable-checklists": `
       <h4>Afvinken en voortgang bewaren</h4>
-      <p>De checklist onthoudt voortgang lokaal in de browser van dit apparaat. Als je cookies of sitegegevens wist, een andere browser gebruikt of op een ander apparaat verdergaat, kan de lijst daar leeg zijn. Bewaar bij een grote collectie eventueel ook een eigen back-up of export. De setlijst is afhankelijk van de externe TCGdex-database en kan tijdelijk niet laden als de verbinding uitvalt.</p>
+      <p>De checklist onthoudt voortgang lokaal in de browser van dit apparaat. Als je cookies of sitegegevens wist, een andere browser gebruikt of op een ander apparaat verdergaat, kan de lijst daar leeg zijn.</p>
       <h4>Een nette PDF maken</h4>
       <ol>
-        <li>Kies eerst generatie of kaartenset en wacht tot de lijst geladen is.</li>
+        <li>Kies eerst een generatie en wacht tot de lijst geladen is.</li>
         <li>Gebruik zoeken of filters om de juiste items te vinden.</li>
         <li>Klik op Afdrukken en kies Opslaan als PDF in het browservenster.</li>
         <li>Controleer paginaformaat, schaal en achtergrondinstellingen in het voorbeeld.</li>
       </ol>
       <h4>Wat een checklist wel en niet bijhoudt</h4>
-      <p>Een vinkje is een persoonlijk verzamelhulpmiddel, geen officiële bewijsregistratie. Voor een TCG-masterset moet je zelf beslissen of reverse holo's, parallelle varianten en promoties meetellen. De Pokédex-checklist volgt de generatieselectie en is niet automatisch hetzelfde als de regionale Pokédex van elke afzonderlijke game.</p>`,
+      <p>Een vinkje is een persoonlijk hulpmiddel, geen officiële bewijsregistratie. De Pokédex-checklist volgt de generatieselectie en is niet automatisch hetzelfde als de regionale Pokédex van elke afzonderlijke game.</p>`,
     "type-calculator": `
       <h4>Zo gebruik je de calculator</h4>
       <ol>
@@ -836,11 +836,11 @@ window.ARTICLES_MORE = {
       <ul>
         <li>Als tekst wordt afgesneden, kies een kleinere schaal of liggende afdrukstand.</li>
         <li>Als vinkjes ontbreken, controleer of je de afdrukknop van de checklist gebruikt.</li>
-        <li>Als een set niet laadt, controleer je verbinding en probeer later opnieuw.</li>
+        <li>Als een generatie niet laadt, controleer je verbinding en probeer later opnieuw.</li>
         <li>Als je voortgang verdwijnt, controleer of je dezelfde browser en hetzelfde apparaat gebruikt.</li>
       </ul>
       <h4>Checklist gebruiken voor meerdere doelen</h4>
-      <p>Je kunt één lijst gebruiken voor gevangen Pokémon en een aparte papieren lijst voor geruilde of geëvolueerde soorten. Bij kaarten kun je een extra kolom op je eigen PDF noteren voor reverse holo, taal of conditie. Zo blijft de digitale afvinklijst eenvoudig terwijl je persoonlijke verzamelregels toch worden vastgelegd.</p>
+      <p>Je kunt één lijst gebruiken voor gevangen Pokémon en een aparte papieren lijst voor geruilde of geëvolueerde soorten. Zo blijft de digitale afvinklijst eenvoudig en kun je je eigen verzamelnotities apart bijhouden.</p>
       <h4>Privacy op een gedeeld apparaat</h4>
       <p>De voortgang staat lokaal in browseropslag. Andere gebruikers van hetzelfde apparaat kunnen mogelijk zien wat is afgevinkt. Wis de voortgang alleen als je zeker weet dat je de lokale gegevens niet meer nodig hebt.</p>`,
     "type-calculator": `

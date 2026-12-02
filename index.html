@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pikapedia – Pokémon, items, kaartwaarde en walkthroughs</title>
-  <meta name="description" content="Pikapedia is een Nederlandstalige Pokémon-fansite met een Pokédex, items, kaartwaarde, artikelen en walkthroughs voor alle Pokémon-games.">
-  <meta property="og:title" content="Pikapedia – Pokémon, items, kaartwaarde en walkthroughs">
-  <meta property="og:description" content="Pokédex, items, kaartwaarde, artikelen en walkthroughs voor alle Pokémon-games.">
+  <title>Pikapedia – Pokémon, items en walkthroughs</title>
+  <meta name="description" content="Pikapedia is een Nederlandstalige Pokémon-fansite met een Pokédex, items, artikelen en walkthroughs voor alle Pokémon-games.">
+  <meta property="og:title" content="Pikapedia – Pokémon, items en walkthroughs">
+  <meta property="og:description" content="Pokédex, items, artikelen en walkthroughs voor alle Pokémon-games.">
   <meta property="og:type" content="website">
  
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -16,8 +16,8 @@
   <script>try{var t=localStorage.getItem("theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script>
   <!-- GOOGLE ADSENSE: plak hier het volledige Google AdSense-script dat begint met
        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-..."> -->
-  <link rel="stylesheet" href="style.css?v=27">
-  <link rel="stylesheet" href="dark.css?v=2">
+  <link rel="stylesheet" href="style.css?v=28">
+  <link rel="stylesheet" href="dark.css?v=3">
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-en="Skip to main content">Ga naar de inhoud</a>
@@ -45,9 +45,6 @@
       <div id="region-tree" class="region-tree" hidden></div>
       <button class="tab" data-view="walkthrough"><span>Walkthrough</span></button>
       <button class="tab" data-view="characters"><span data-en="Game characters">Personages</span></button>
-      <button class="tab" data-view="cards"><span data-en="Card values">Kaartwaarde</span></button>
-      <button class="tab" data-view="album"><span data-en="Card album">Kaartalbum</span></button>
-      <button class="tab" data-view="tcg"><span data-en="Pokémon TCG">Pokémon TCG</span></button>
       <button class="tab" data-view="game"><span data-en="Who's that Pokémon?">Wie is deze Pokémon?</span></button>
       <button class="tab" data-view="tools"><span data-en="Trainer tools">Trainer-tools</span></button>
       <button class="tab" data-view="news"><span data-en="News &amp; agenda">Nieuws &amp; agenda</span></button>
@@ -265,68 +262,13 @@
     <div id="site-groups"></div>
   </main>
 
-  <main id="view-cards" hidden>
-    <div id="tcg-main">
-      <h2 class="view-title" data-en="Pokémon cards &amp; their value">Pokémon kaarten &amp; hun waarde</h2>
-      <div class="live-bar center"><span data-en="Cardmarket trend prices in euros, updated periodically. Open a card for averages and the latest source update.">Cardmarket-trendprijzen in euro's, periodiek bijgewerkt. Open een kaart voor gemiddelden en de laatste bronupdate.</span></div>
-      <section id="tcg-latest-sets" aria-live="polite"></section>
-
-      <form id="tcg-form" class="items-controls">
-        <input id="tcg-q" type="search" placeholder="Zoek op naam, bijv. Pikachu" data-en-placeholder="Search by name, e.g. Pikachu" autocomplete="off">
-        <select id="tcg-set" aria-label="Set"></select>
-        <select id="tcg-price-sort" aria-label="Sorteren op kaartwaarde" data-en-aria-label="Sort by card value">
-          <option value="desc" selected data-en="Value: high to low (default)">Waarde: duur naar goedkoop (standaard)</option>
-          <option value="asc" data-en="Value: low to high">Waarde: goedkoop naar duur</option>
-          <option value="num-asc" data-en="Card number: low to high">Kaartnummer: laag naar hoog</option>
-          <option value="num-desc" data-en="Card number: high to low">Kaartnummer: hoog naar laag</option>
-          <option value="" data-en="Set order (no sorting)">Setvolgorde (niet sorteren)</option>
-        </select>
-        <input id="tcg-price-min" type="number" min="0" step="0.01" placeholder="Min. €" data-en-placeholder="Min. €" aria-label="Minimumwaarde in euro" data-en-aria-label="Minimum value in euros">
-        <input id="tcg-price-max" type="number" min="0" step="0.01" placeholder="Max. €" data-en-placeholder="Max. €" aria-label="Maximumwaarde in euro" data-en-aria-label="Maximum value in euros">
-        <button class="big-btn" type="submit" style="margin:0" data-en="Search">Zoeken</button>
-      </form>
-      <p class="tcg-note tcg-price-note" data-en="All English catalog cards are browsable across sets, 60 at a time. Price filters use Cardmarket trend prices in euros and check up to 60 cards per page. Cards without a known price are excluded from price ranges.">Alle Engelstalige cataloguskaarten zijn door alle sets heen te bekijken, 60 per pagina. Prijsfilters gebruiken Cardmarket-trendprijzen in euro's en controleren maximaal 60 kaarten per pagina. Kaarten zonder bekende prijs vallen buiten een prijsbereik.</p>
-      <p id="tcg-status" class="status"></p>
-      <div id="tcg-results" class="tcg-results"></div>
-      <button id="tcg-more" class="big-btn more-btn" hidden data-en="Load more">Meer laden</button>
-    </div>
-
-    <div id="tcg-detail" hidden>
-      <button id="tcg-back" class="back-btn" style="max-width:none" data-en="← Back to cards">← Terug naar kaarten</button>
-      <div id="tcg-detail-body" class="tcg-detail"></div>
-    </div>
-  </main>
-
-  <main id="view-album" hidden>
-    <h2 class="view-title" data-en="My card album">Mijn kaartalbum</h2>
-    <p class="wt-lead" data-en="Keep track of the cards you own and see what your collection is worth. Your album is stored in this browser. Add cards with the + button in Card values.">Hou bij welke kaarten je hebt en zie wat je collectie waard is. Je album wordt in deze browser bewaard. Voeg kaarten toe met de + knop bij Kaartwaarde.</p>
-    <div id="al-stats" class="tcg-boxes al-stats"></div>
-    <div id="al-history" class="al-history"></div>
-    <div id="al-movers" class="al-movers"></div>
-    <div id="al-progress" class="al-progress"></div>
-    <div class="items-controls">
-      <input id="al-q" type="search" placeholder="Zoek in je album..." data-en-placeholder="Search your album..." autocomplete="off">
-      <select id="al-sort">
-        <option value="value" data-en="Sort: highest value">Sorteer: hoogste waarde</option>
-        <option value="name" data-en="Sort: name">Sorteer: naam</option>
-        <option value="recent" data-en="Sort: recently added">Sorteer: recent toegevoegd</option>
-      </select>
-      <button id="al-refresh" class="big-btn" style="margin:0" data-en="Update prices">Prijzen bijwerken</button>
-      <button id="al-clear" class="big-btn secondary" style="margin:0" data-en="Clear album">Album wissen</button>
-    </div>
-    <p id="al-status" class="status"></p>
-    <div id="al-grid" class="al-grid"></div>
-  </main>
-
-  <main id="view-tcg" hidden></main>
-
   <div class="ad-slot" data-slot="footer" hidden>
     <small>Advertentie</small>
     <ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins>
   </div>
 
   <footer>
-    <p data-en="Data from &lt;a href=&quot;https://pokeapi.co&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;PokéAPI&lt;/a&gt; and &lt;a href=&quot;https://tcgdex.dev&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;TCGdex&lt;/a&gt;. Cardmarket prices from TCGdex. Pokémon is owned by Nintendo / Game Freak. Unofficial fan site.">Data van <a href="https://pokeapi.co" target="_blank" rel="noopener">PokéAPI</a> en <a href="https://tcgdex.dev" target="_blank" rel="noopener">TCGdex</a>. Cardmarket-prijzen via TCGdex. Pokémon is eigendom van Nintendo / Game Freak. Onofficiële fansite.</p>
+    <p data-en="Pokémon and item data from &lt;a href=&quot;https://pokeapi.co&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;PokéAPI&lt;/a&gt;. Pokémon is owned by Nintendo / Game Freak. Unofficial fan site.">Pokémon- en itemgegevens van <a href="https://pokeapi.co" target="_blank" rel="noopener">PokéAPI</a>. Pokémon is eigendom van Nintendo / Game Freak. Onofficiële fansite.</p>
     <nav><a href="over-ons.html">Over ons</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy</a> · <a href="disclaimer.html">Disclaimer</a> · <a href="#" data-cookie-settings>Cookie-instellingen</a></nav>
   </footer>
   </div>
@@ -361,9 +303,6 @@
   <script defer src="wallpapers.js"></script>
   <script defer src="pokemon-illustrations.js"></script>
   <script defer src="regions.js"></script>
-  <script defer src="album.js"></script>
-  <script defer src="cards.js"></script>
-  <script defer src="tcg-deck.js"></script>
   <script defer src="tools.js"></script>
   <script defer src="news.js"></script>
   <script defer src="emulator.js"></script>

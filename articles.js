@@ -839,19 +839,10 @@
       id: "printable-checklists",
       tag: "Downloadbare checklists",
       title: "Printbare Pokémon-checklists",
-      intro: "Vink Pokémon en TCG-kaarten af, en gebruik Afdrukken → Opslaan als PDF.",
+      intro: "Vink Pokémon af, en gebruik Afdrukken → Opslaan als PDF.",
       img: ART(386), c1: "#1c92d2", c2: "#f2fcfe",
       body: `
         <p>Kies een checklist, vink items af en druk op <b>Afdrukken / Opslaan als PDF</b>. In het afdrukvenster van je browser kies je <b>Opslaan als PDF</b> als bestemming. Je afvinkvoortgang wordt lokaal in deze browser bewaard.</p>
-        <h4>TCG-masterset checklist</h4>
-        <p>Kies een set om de beschikbare kaarten uit de TCGdex-database op te halen. De lijst volgt de database-inhoud en kan parallelle varianten of promotiekaarten niet altijd als aparte masterset-items weergeven.</p>
-        <div id="tcg-checklist-tool" class="checklist-tool">
-          <label for="tcg-checklist-set">Kaartenset</label>
-          <select id="tcg-checklist-set"><option value="">Sets laden...</option></select>
-          <p id="tcg-checklist-status" class="status" aria-live="polite"></p>
-          <div class="checklist-actions"><button type="button" class="big-btn" id="tcg-checklist-print">Afdrukken / Opslaan als PDF</button><button type="button" class="wt-chip" id="tcg-checklist-clear">Voortgang wissen</button></div>
-          <div id="tcg-checklist-list" class="checklist-list"></div>
-        </div>
         <h4>Pokédex-checklist</h4>
         <p>Kies een generatie, zoek op naam of nummer en vink gevangen Pokémon af. Afdrukken bevat de volledige gekozen generatie, niet alleen de zichtbare pagina.</p>
         <div id="dex-checklist-tool" class="checklist-tool">
@@ -866,8 +857,7 @@
           <div class="checklist-actions"><button type="button" class="big-btn" id="dex-checklist-print">Afdrukken / Opslaan als PDF</button><button type="button" class="wt-chip" id="dex-checklist-clear">Voortgang wissen</button></div>
           <div id="dex-checklist-list" class="checklist-list"></div>
           <div class="checklist-actions"><button type="button" class="wt-chip" id="dex-checklist-prev">← Vorige</button><button type="button" class="wt-chip" id="dex-checklist-next">Volgende →</button></div>
-        </div>
-        <p class="tcg-note">De databasechecklists zijn bedoeld als hulpmiddel. Controleer bij mastersets welke reverse-holo, parallelle en promotievarianten jij persoonlijk wilt verzamelen.</p>`,
+        </div>`,
     },
     {
       id: "type-calculator",
@@ -983,74 +973,6 @@
 
   function mountArticleTool(id) {
     if (id === "printable-checklists") {
-      const TCG_API = "https://api.tcgdex.net/v2/en";
-      const tcgSet = $("tcg-checklist-set");
-      const tcgStatus = $("tcg-checklist-status");
-      const tcgList = $("tcg-checklist-list");
-      let setCards = [];
-      let setToken = 0;
-      const setKey = (setId) => `tcg-master-checklist-${setId}`;
-      const captureSetState = () => new Set(JSON.parse(localStorage.getItem(setKey(tcgSet.value)) || "[]"));
-      const renderSetCards = () => {
-        const checked = captureSetState();
-        tcgList.innerHTML = setCards.map((card) => `
-          <label class="checklist-row">
-            <input type="checkbox" data-card="${PK.esc(card.id)}" ${checked.has(card.id) ? "checked" : ""}>
-            ${card.image ? `<img loading="lazy" src="${PK.esc(card.image)}/low.webp" alt="">` : ""}
-            <span>#${PK.esc(card.localId)} · ${PK.esc(card.name)}</span>
-          </label>`).join("");
-      };
-      const loadSetCards = async () => {
-        const token = ++setToken;
-        const setId = tcgSet.value;
-        tcgList.innerHTML = "";
-        if (!setId) {
-          tcgStatus.textContent = "Kies een set om de checklist te laden.";
-          return;
-        }
-        tcgStatus.textContent = "Kaarten laden...";
-        try {
-          const response = await fetch(`${TCG_API}/sets/${encodeURIComponent(setId)}`);
-          if (!response.ok) throw new Error(`TCGdex HTTP ${response.status}`);
-          const data = await response.json();
-          if (token !== setToken) return;
-          setCards = (data.cards || []).slice().sort((a, b) => String(a.localId).localeCompare(String(b.localId), undefined, { numeric: true }));
-          tcgStatus.textContent = `${setCards.length} kaarten in ${data.name || setId}.`;
-          renderSetCards();
-        } catch (error) {
-          if (token !== setToken) return;
-          console.error("Could not load TCG checklist set.", error);
-          tcgStatus.textContent = "De setchecklist kon niet worden geladen. Controleer je internetverbinding en probeer opnieuw.";
-        }
-      };
-      fetch(`${TCG_API}/sets`)
-        .then((response) => {
-          if (!response.ok) throw new Error(`TCGdex HTTP ${response.status}`);
-          return response.json();
-        })
-        .then((sets) => {
-          tcgSet.innerHTML = `<option value="">Kies een set...</option>${sets.map((set) => `<option value="${PK.esc(set.id)}">${PK.esc(set.name)}</option>`).join("")}`;
-        })
-        .catch((error) => {
-          console.error("Could not load TCG checklist sets.", error);
-          tcgSet.innerHTML = `<option value="">Sets niet beschikbaar</option>`;
-          tcgStatus.textContent = "De setlijst kon niet worden geladen. Probeer het later opnieuw.";
-        });
-      tcgSet.addEventListener("change", loadSetCards);
-      tcgList.addEventListener("change", (event) => {
-        const checkbox = event.target.closest("input[data-card]");
-        if (!checkbox) return;
-        const checked = captureSetState();
-        checkbox.checked ? checked.add(checkbox.dataset.card) : checked.delete(checkbox.dataset.card);
-        localStorage.setItem(setKey(tcgSet.value), JSON.stringify([...checked]));
-      });
-      $("tcg-checklist-clear").addEventListener("click", () => {
-        if (!tcgSet.value) return;
-        localStorage.removeItem(setKey(tcgSet.value));
-        renderSetCards();
-      });
-      $("tcg-checklist-print").addEventListener("click", () => printChecklist("Pokémon TCG checklist", null, "tcg-checklist-tool"));
-
       const genSelect = $("dex-checklist-gen");
       const dexSearch = $("dex-checklist-search");
       const dexStatus = $("dex-checklist-status");

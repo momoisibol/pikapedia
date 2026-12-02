@@ -34,7 +34,7 @@
     {
       title: "Kaarten (TCG)",
       sites: [
-        { name: "TCGdex", url: "https://tcgdex.dev", desc: "Database van kaarten, gebruikt in het menu Kaartwaarde." },
+        { name: "TCGdex", url: "https://tcgdex.dev", desc: "Open-source database met Pokémon-kaarten." },
         { name: "Cardmarket", url: "https://www.cardmarket.com/en/Pokemon", desc: "Europese markt om kaarten te kopen en verkopen." },
         { name: "TCGplayer", url: "https://www.tcgplayer.com/categories/trading-and-collectible-card-games/pokemon", desc: "Kaartprijzen en een grote marktplaats." },
         { name: "Limitless TCG", url: "https://limitlesstcg.com", desc: "Decklijsten en toernooiresultaten." },

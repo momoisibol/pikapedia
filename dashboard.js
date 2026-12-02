@@ -29,28 +29,10 @@
   function progressData() {
     const favorites = asArray(readStored("favorites", [])).length;
     const team = asArray(readStored("pokeBuilder", []));
-    const deck = readStored("pokemon-tcg-deck-v1", {});
-    const deckCards = asArray(deck?.cards).filter((card) => card && Number(card.qty) > 0);
-    const deckCount = deckCards.reduce((sum, card) => sum + Number(card.qty), 0);
-
-    const albumValue = readStored("pokeAlbum", {});
-    const album = albumValue && typeof albumValue === "object" && !Array.isArray(albumValue) ? albumValue : {};
-    const pricesValue = readStored("pokeAlbumPrices-v5", {});
-    const prices = pricesValue && typeof pricesValue === "object" && !Array.isArray(pricesValue) ? pricesValue : {};
-    const albumCards = Object.values(album);
-    const albumCount = albumCards.reduce((sum, card) => sum + Math.max(0, Number(card?.qty) || 0), 0);
-    const albumWorth = albumCards.reduce((sum, card) => {
-      const trend = prices[card?.id]?.trend;
-      const price = trend == null ? NaN : Number(trend);
-      return Number.isFinite(price) ? sum + price * Math.max(0, Number(card?.qty) || 0) : sum;
-    }, 0);
-
     const hunts = asArray(readStored("pokeShiny", []));
     const encounters = hunts.reduce((sum, hunt) => sum + Math.max(0, Number(hunt?.count) || 0), 0);
     const walkthroughs = new Map();
     const caught = new Set();
-    let checklistCards = 0;
-    let checklistSets = 0;
 
     storageKeys().forEach((key) => {
       if (key.startsWith("wt-done-")) {
@@ -61,10 +43,6 @@
         steps.forEach((step) => walkthroughs.get(gameId).add(step));
       } else if (key.startsWith("caught-checklist-gen-")) {
         asArray(readStored(key, [])).forEach((id) => caught.add(id));
-      } else if (key.startsWith("tcg-master-checklist-")) {
-        const cards = asArray(readStored(key, []));
-        if (cards.length) checklistSets++;
-        checklistCards += cards.length;
       }
     });
 
@@ -72,26 +50,15 @@
     const trackedGuides = [...walkthroughs.values()].filter((steps) => steps.size > 0).length;
     const quizBest = Math.max(0, Number(readStored("quizBest", 0)) || 0);
     const number = (value) => new Intl.NumberFormat(I18N.lang === "en" ? "en-US" : "nl-NL").format(value);
-    const currency = new Intl.NumberFormat(I18N.lang === "en" ? "en-US" : "nl-NL", {
-      style: "currency",
-      currency: "EUR",
-    }).format(albumWorth);
 
     return {
       favorites,
       teamCount: team.filter(Boolean).length,
-      albumCount,
-      albumUnique: albumCards.length,
-      albumWorth: currency,
-      deckCount,
-      deckUnique: deckCards.length,
       huntCount: hunts.length,
       encounters,
       completedSteps,
       trackedGuides,
       caught: caught.size,
-      checklistCards,
-      checklistSets,
       quizBest,
       number,
     };
@@ -119,7 +86,7 @@
         ["Wie is deze Pokémon?", "Who's that Pokémon?", "Herken silhouetten en bouw je highscore op.", "Recognize silhouettes and build your high score.", "view:game"],
         ["Artikelen", "Articles", "Lees gidsen, weetjes en strategie-artikelen.", "Read guides, facts, and strategy articles.", "view:articles"],
         ["Stijlquiz", "Personality quiz", "Beantwoord vragen en ontdek je beste Pokémon-match.", "Answer questions and find your best Pokémon match.", "article:personality-quiz"],
-        ["Printbare checklists", "Printable checklists", "Houd je Pokédex en TCG-verzameling bij.", "Track your Pokédex and TCG collection.", "article:printable-checklists"],
+        ["Printbare checklists", "Printable checklists", "Houd je Pokédex-voortgang bij.", "Track your Pokédex progress.", "article:printable-checklists"],
       ],
     },
     {
@@ -133,16 +100,6 @@
         ["Aanvallen zoeken", "Move search", "Zoek aanvallen en bekijk hun eigenschappen.", "Search moves and review their details.", "tool:moves"],
         ["TM-compatibiliteit", "TM compatibility", "Controleer welke Pokémon een TM kunnen leren.", "Check which Pokémon can learn a TM.", "tool:tm"],
         ["Vangkans", "Catch calculator", "Schat de kans om een Pokémon te vangen.", "Estimate the chance of catching a Pokémon.", "tool:catch"],
-      ],
-    },
-    {
-      title: ["Kaarten & verzamelen", "Cards & collecting"],
-      description: ["Beheer je kaarten, ontdek sets en maak een eigen deck.", "Manage your cards, explore sets, and build a deck."],
-      links: [
-        ["Pokémon TCG-catalogus", "Pokémon TCG catalog", "Doorzoek kaarten en sets met filters.", "Search cards and sets with filters.", "view:tcg"],
-        ["Deckmaker", "Deck builder", "Maak een deck en bewaar het op dit apparaat.", "Build a deck and save it on this device.", "tcg:deck"],
-        ["Kaartwaarde", "Card values", "Zoek kaarten en bekijk beschikbare prijsinformatie.", "Search cards and view available price information.", "view:cards"],
-        ["Kaartalbum", "Card album", "Bewaar je collectie en bekijk de geschatte waarde.", "Save your collection and see its estimated value.", "view:album"],
       ],
     },
     {
@@ -209,12 +166,9 @@
           <div class="td-stats">
             ${statCard(L("Favoriete Pokémon", "Favorite Pokémon"), data.number(data.favorites), L("Bewaard in je Pokédex", "Saved in your Pokédex"), "view:favorites")}
             ${statCard(L("Pokémon in je team", "Pokémon in your team"), `${data.teamCount}/6`, L("Plekken in de Teambuilder", "Team builder slots"), "tool:team", { value: data.teamCount, max: 6 })}
-            ${statCard(L("Kaarten in je album", "Cards in your album"), data.number(data.albumCount), `${data.albumUnique} ${L("uniek", "unique")} · ${data.albumWorth}`, "view:album")}
-            ${statCard(L("TCG-deck", "TCG deck"), `${data.deckCount}/60`, `${data.deckUnique} ${L("verschillende kaarten", "unique cards")}`, "tcg:deck", { value: data.deckCount, max: 60 })}
             ${statCard(L("Shiny-ontmoetingen", "Shiny encounters"), data.number(data.encounters), `${data.huntCount} ${L("jachten bijgehouden", "hunts tracked")}`, "tool:shiny")}
             ${statCard(L("Walkthrough-stappen", "Walkthrough steps"), data.number(data.completedSteps), `${data.trackedGuides} ${L("gidsen bijgehouden", "guides tracked")}`, "view:walkthrough")}
             ${statCard(L("Pokédex-checklist", "Pokédex checklist"), `${data.number(data.caught)}/1025`, L("Pokémon afgevinkt", "Pokémon checked off"), "article:printable-checklists", { value: data.caught, max: 1025 })}
-            ${statCard(L("TCG-checklists", "TCG checklists"), data.number(data.checklistCards), `${data.checklistSets} ${L("sets met voortgang", "sets with progress")}`, "article:printable-checklists")}
             ${statCard(L("Quiz-highscore", "Quiz high score"), data.number(data.quizBest), L("Wie is deze Pokémon?", "Who's that Pokémon?"), "view:game")}
           </div>
         </section>
@@ -241,11 +195,6 @@
       const tab = document.querySelector(`[data-gallery-tab="${value}"]`);
       if (tab) tab.click();
       else console.error(`Gallery tab "${value}" is not available.`);
-    } else if (kind === "tcg") {
-      NAV.go("tcg");
-      const tab = document.querySelector(`[data-tcg-tab="${value}"]`);
-      if (tab) tab.click();
-      else console.error(`TCG tab "${value}" is not available.`);
     } else if (kind === "article") {
       NAV.go("articles");
       const card = [...document.querySelectorAll("#article-grid .article-card")]

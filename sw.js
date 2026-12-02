@@ -1,11 +1,11 @@
-const VERSION = "v32";
+const VERSION = "v33";
 const CORE = `pokewereld-core-${VERSION}`;
 const RUNTIME = `pokewereld-runtime-${VERSION}`;
 const SHELL = [
   "./", "index.html", "style.css", "dark.css", "favicon.svg", "manifest.webmanifest",
   "i18n.js", "live.js", "nav.js", "app.js", "game.js", "items.js", "articles-more.js", "articles.js", "websites.js",
   "walkthrough-data.js", "walkthrough-extra.js", "battle-data.js", "elite.js", "secrets-guide.js", "team.js",
-  "walkthrough.js", "coloring.js", "wallpapers.js", "pokemon-illustrations.js", "regions.js", "album.js", "cards.js", "tcg-deck.js", "tools.js", "news.js", "emulator.js", "home.js", "dashboard.js", "site.js", "adsense.js",
+  "walkthrough.js", "coloring.js", "wallpapers.js", "pokemon-illustrations.js", "regions.js", "tools.js", "news.js", "emulator.js", "home.js", "dashboard.js", "site.js", "adsense.js",
 ];
 
 self.addEventListener("install", (e) => {

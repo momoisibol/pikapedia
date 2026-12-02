@@ -99,17 +99,6 @@
         },
       }, rank);
     });
-    const cardsRank = matchRank(term, "kaarten kaartwaarde cards");
-    add({
-      label: L(`Kaarten zoeken: “${q.trim()}”`, `Search cards: “${q.trim()}”`),
-      sub: L("Kaartwaarde", "Card values"),
-      kind: L("Kaarten", "Cards"),
-      run: () => {
-        NAV.go("cards");
-        const field = $("tcg-q");
-        if (field) { field.value = q.trim(); $("tcg-form")?.requestSubmit(); }
-      },
-    }, cardsRank === Infinity ? 2.5 : cardsRank);
     return out.sort((a, b) => a.rank - b.rank).slice(0, 9);
   }
 
