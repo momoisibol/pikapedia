@@ -51,9 +51,12 @@
   let lastPrice = {};      // id -> last trend price, used to flash changes
   let timer = null;
   let sets = [];           // all sets from the API
+  let setNames = new Map();
   let shown = [];          // cards of the current result list
   let shownCount = 0;
   let searchPage = 0;      // >0 while paging through API name search
+  let globalCatalogPage = 0;
+  let globalCatalogHasMore = false;
   let lastQuery = "";
   let lastCard = null;     // card object currently shown in detail
   const marketPriceCache = new Map();
@@ -104,6 +107,8 @@
       cached = { expiresAt: Date.now() + PRICE_CACHE_MS, promise: null };
       cached.promise = (async () => {
         const detail = card.variants_detailed ? card : await getJSON(`/cards/${card.id}`);
+        if (!card.image && detail.image) card.image = detail.image;
+        if (!card.set && detail.set) card.set = detail.set;
         const market = detail.pricing?.cardmarket;
         if (!market) return null;
         const amount = (value) => value != null && Number.isFinite(Number(value)) ? Number(value) : null;
@@ -129,9 +134,10 @@
   // ---------- Browse all cards + search ----------
   async function loadSets() {
     sets = await getJSON("/sets");
+    setNames = new Map(sets.map((set) => [set.id, set.name]));
     const prev = $("tcg-set").value;
     $("tcg-set").innerHTML =
-      `<option value="">${L("Alle sets (zoek op naam)", "All sets (search by name)")}</option>` +
+      `<option value="">${L("Alle sets · alle kaarten", "All sets · all cards")}</option>` +
       sets.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}${s.cardCount?.total ? ` (${s.cardCount.total})` : ""}</option>`).join("");
     $("tcg-set").value = prev;
     renderRecentSets();
@@ -159,16 +165,48 @@
 
   const tile = (c, setId = "") => {
     const inAlbum = window.Album && Album.has(c.id);
-    const image = img(c, "low", setId);
+    const resolvedSetId = setId || c.set?.id || c.id.slice(0, c.id.lastIndexOf("-"));
+    const localId = c.localId ?? c.id.slice(c.id.lastIndexOf("-") + 1);
+    const image = img(c, "low", resolvedSetId);
     const marketValue = marketPriceValues.get(c.id);
+    const setName = c.set?.name || setNames.get(resolvedSetId) || resolvedSetId;
     return `
       <div class="tcg-mini" data-id="${esc(c.id)}">
         <button class="tcg-add${inAlbum ? " on" : ""}" data-add="${esc(c.id)}" title="${L("Aan album toevoegen", "Add to album")}">${inAlbum ? L("In album", "In album") : "+"}</button>
         ${image ? `<img loading="lazy" alt="${esc(c.name)}" src="${esc(image)}" onerror="this.outerHTML='&lt;div class=&quot;tcg-noimg&quot;&gt;TCG&lt;/div&gt;'">` : `<div class="tcg-noimg">TCG</div>`}
-        <div>${esc(c.name)}</div><small>#${esc(c.localId ?? "")}</small>
+        <div>${esc(c.name)}</div><small class="tcg-card-set">${esc(setName)} · #${esc(localId)}</small>
         <small class="tcg-market-price">${marketValue == null ? "–" : eur.format(marketValue)}</small>
       </div>`;
   };
+
+  function updateTile(card, value) {
+    const tile = [...$("tcg-results").querySelectorAll(".tcg-mini")].find((item) => item.dataset.id === card.id);
+    if (!tile) return;
+    tile.querySelector(".tcg-market-price").textContent = value == null ? "–" : eur.format(value);
+    const setId = card.set?.id || card.id.slice(0, card.id.lastIndexOf("-"));
+    const localId = card.localId ?? card.id.slice(card.id.lastIndexOf("-") + 1);
+    tile.querySelector(".tcg-card-set").textContent = `${card.set?.name || setNames.get(setId) || setId} · #${localId}`;
+    const imageUrl = img(card, "low", setId);
+    if (!imageUrl) return;
+    const currentImage = tile.querySelector("img");
+    if (currentImage) {
+      currentImage.src = imageUrl;
+      return;
+    }
+    const placeholder = tile.querySelector(".tcg-noimg");
+    if (!placeholder) return;
+    const image = document.createElement("img");
+    image.loading = "lazy";
+    image.alt = card.name;
+    image.src = imageUrl;
+    image.addEventListener("error", () => {
+      const noImage = document.createElement("div");
+      noImage.className = "tcg-noimg";
+      noImage.textContent = "TCG";
+      image.replaceWith(noImage);
+    }, { once: true });
+    placeholder.replaceWith(image);
+  }
 
   async function loadVisiblePrices(cards) {
     const runId = priceRunId;
@@ -181,8 +219,7 @@
         try {
           const value = await marketValue(card);
           marketPriceValues.set(card.id, value);
-          const tile = [...$("tcg-results").querySelectorAll(".tcg-mini")].find((item) => item.dataset.id === card.id);
-          if (tile) tile.querySelector(".tcg-market-price").textContent = value == null ? "–" : eur.format(value);
+          updateTile(card, value);
         } catch (error) {
           failed++;
           firstError ||= error;
@@ -201,7 +238,7 @@
     if (!append) { grid.innerHTML = ""; shownCount = 0; }
     const slice = shown.slice(shownCount, shownCount + PAGE);
     grid.insertAdjacentHTML("beforeend", slice.map((card) => tile(card, setId)).join(""));
-    if (!hasPriceOptions()) loadVisiblePrices(slice);
+    if (slice.some((card) => !marketPriceValues.has(card.id))) loadVisiblePrices(slice);
     shownCount += slice.length;
     $("tcg-more").hidden = !(shownCount < shown.length || searchPage > 0);
   }
@@ -227,7 +264,7 @@
     return (await getPrice(card))?.trend ?? null;
   }
 
-  async function applyPriceOptions(setId, runId) {
+  async function applyPriceOptions(setId, runId, pageCards = shown, globalPageMode = false, appendGlobalPage = false) {
     const minValue = $("tcg-price-min").value;
     const maxValue = $("tcg-price-max").value;
     const min = minValue === "" ? null : Number(minValue);
@@ -238,9 +275,9 @@
     let next = 0;
     let completed = 0;
     let firstError = null;
-    const hasMoreCandidates = searchPage > 0 || shown.length > PAGE;
-    const candidates = shown.slice(0, PAGE);
-    const totalCandidates = shown.length;
+    const hasMoreCandidates = globalPageMode ? globalCatalogHasMore : searchPage > 0 || pageCards.length > PAGE;
+    const candidates = pageCards.slice(0, PAGE);
+    const totalCandidates = pageCards.length;
 
     const worker = async () => {
       while (next < candidates.length) {
@@ -279,20 +316,34 @@
       results.sort((a, b) => direction * String(a.localId).localeCompare(String(b.localId), undefined, { numeric: true }));
     }
 
-    shown = results;
-    searchPage = 0;
+    if (globalPageMode && appendGlobalPage) {
+      shown = shown.concat(results);
+      $("tcg-results").insertAdjacentHTML("beforeend", results.map((card) => tile(card, card.set?.id || card.id.slice(0, card.id.lastIndexOf("-")))).join(""));
+      shownCount += results.length;
+      $("tcg-more").hidden = !globalCatalogHasMore;
+    } else {
+      const hasRange = min != null || max != null;
+      const remainder = !globalPageMode && !hasRange ? pageCards.slice(candidates.length) : [];
+      shown = results.concat(remainder);
+      searchPage = 0;
+    }
     const rangeApplied = min != null || max != null;
     const summary = rangeApplied
       ? L(`${shown.length} kaarten binnen het prijsbereik`, `${shown.length} cards in this price range`)
       : L(`${shown.length} kaarten gesorteerd op waarde`, `${shown.length} cards sorted by value`);
     const unavailable = [...priceById.values()].filter((value) => value == null).length;
     const limited = hasMoreCandidates || totalCandidates > candidates.length
-      ? L(` · eerste ${candidates.length} resultaten op prijs gesorteerd`, ` · first ${candidates.length} results sorted by price`)
+      ? globalPageMode
+        ? L(` · ${candidates.length} kaarten op deze pagina op prijs gesorteerd`, ` · ${candidates.length} cards on this page sorted by price`)
+        : L(` · eerste ${candidates.length} resultaten op prijs gesorteerd`, ` · first ${candidates.length} results sorted by price`)
       : "";
     status.textContent = `${summary}${limited}${unavailable
       ? ` · ${L(`${unavailable} prijzen niet beschikbaar`, `${unavailable} prices unavailable`)}`
       : ""}${firstError ? ` · ${firstError.message}` : ""}`;
-    renderShown(false, setId);
+    if (!appendGlobalPage) {
+      renderShown(false, setId);
+      if (globalPageMode) $("tcg-more").hidden = !globalCatalogHasMore;
+    }
   }
 
   async function run(more) {
@@ -300,11 +351,12 @@
     const q = $("tcg-q").value.trim();
     const setId = $("tcg-set").value;
     const status = $("tcg-status");
-    if (more && searchPage === 0 && shownCount < shown.length) {
+    const globalCatalogMode = !setId && !q;
+    if (more && !globalCatalogMode && searchPage === 0 && shownCount < shown.length) {
       renderShown(true, setId);
       return;
     }
-    if (more && (hasPriceOptions() || hasNumberSort())) more = false;
+    if (more && !globalCatalogMode && (hasPriceOptions() || hasNumberSort())) more = false;
     const usePrices = hasPriceOptions();
     const fetchAll = hasNumberSort();
     const min = $("tcg-price-min").value;
@@ -316,21 +368,40 @@
     try {
       if (setId) {
         if (!more) {
+          globalCatalogPage = 0;
+          globalCatalogHasMore = false;
           status.textContent = L("Laden...", "Loading...");
           const set = await getJSON(`/sets/${setId}`);
           if (runId !== priceRunId) return;
           const ql = q.toLowerCase();
-          shown = (set.cards || []).filter((c) => !ql || c.name.toLowerCase().includes(ql));
+          const setCards = set.cards || [];
+          shown = setCards.filter((c) => !ql || c.name.toLowerCase().includes(ql));
           searchPage = 0;
-          if (usePrices) await applyPriceOptions(setId, runId);
+          if (usePrices) {
+            await applyPriceOptions(setId, runId);
+            if (runId !== priceRunId) return;
+            if (!q && set.cardCount?.total != null && set.cardCount.total !== setCards.length) {
+              status.textContent += L(` · TCGdex bevat ${setCards.length} van ${set.cardCount.total} kaartrecords voor deze set.`, ` · TCGdex contains ${setCards.length} of ${set.cardCount.total} card records for this set.`);
+            }
+          }
           else if (hasNumberSort()) applyNumberSort(setId);
           else {
-            status.textContent = L(`${shown.length} kaarten in ${set.name}`, `${shown.length} cards in ${set.name}`);
+            const total = set.cardCount?.total;
+            status.textContent = !q && total != null && total !== setCards.length
+              ? L(`${setCards.length} van ${total} kaarten in ${set.name}; de bron mist kaartrecords.`, `${setCards.length} of ${total} cards in ${set.name}; the source is missing card records.`)
+              : L(`${shown.length} kaarten in ${set.name}`, `${shown.length} cards in ${set.name}`);
             renderShown(false, setId);
           }
         } else renderShown(true);
       } else if (q) {
-        if (!more) { shown = []; searchPage = 0; lastQuery = q; status.textContent = L("Zoeken...", "Searching..."); }
+        if (!more) {
+          shown = [];
+          searchPage = 0;
+          globalCatalogPage = 0;
+          globalCatalogHasMore = false;
+          lastQuery = q;
+          status.textContent = L("Zoeken...", "Searching...");
+        }
         let page = searchPage + 1;
         let list;
         do {
@@ -354,10 +425,34 @@
           $("tcg-more").hidden = searchPage === 0;
         }
       } else {
-        shown = []; shownCount = 0; searchPage = 0;
-        $("tcg-results").innerHTML = "";
-        $("tcg-more").hidden = true;
-        status.textContent = L("Kies een set of zoek op de naam van een kaart.", "Pick a set or search for a card name.");
+        if (!more) {
+          shown = [];
+          shownCount = 0;
+          searchPage = 0;
+          globalCatalogPage = 0;
+          $("tcg-results").innerHTML = "";
+        }
+        status.textContent = L("Alle kaarten laden...", "Loading all cards...");
+        const page = globalCatalogPage + 1;
+        const list = await getJSON(`/cards?pagination:page=${page}&pagination:itemsPerPage=${PAGE}`);
+        if (runId !== priceRunId) return;
+        globalCatalogPage = page;
+        globalCatalogHasMore = list.length === PAGE;
+        if (usePrices) {
+          await applyPriceOptions("", runId, list, true, more);
+        } else {
+          let pageResults = list;
+          if (hasNumberSort()) {
+            const direction = $("tcg-price-sort").value === "num-desc" ? -1 : 1;
+            pageResults = list.slice().sort((a, b) => direction * String(a.localId).localeCompare(String(b.localId), undefined, { numeric: true }));
+          }
+          shown = more ? shown.concat(pageResults) : pageResults;
+          $("tcg-results").insertAdjacentHTML("beforeend", pageResults.map((card) => tile(card, card.id.slice(0, card.id.lastIndexOf("-")))).join(""));
+          shownCount = shown.length;
+          status.textContent = L(`${shownCount} kaarten uit alle sets geladen`, `${shownCount} cards loaded from all sets`);
+          if (!hasPriceOptions()) loadVisiblePrices(list);
+          $("tcg-more").hidden = !globalCatalogHasMore;
+        }
       }
     } catch {
       if (runId === priceRunId) status.textContent = L("Kon de kaarten niet laden. Controleer je internetverbinding.", "Could not load the cards. Check your internet connection.");
