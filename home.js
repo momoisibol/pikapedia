@@ -71,11 +71,12 @@
   }
 
   function liveBg() {
+    const compact = window.matchMedia("(max-width: 820px)").matches;
     const r = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
-    const stars = Array.from({ length: 70 }, () => `<i class="lv-star" style="left:${r(0, 100)}%;top:${r(0, 100)}%;animation-delay:${r(0, 6)}s;--s:${r(2, 5)}px"></i>`).join("");
-    const balls = Array.from({ length: 10 }, () => `<i class="lv-ball" style="left:${r(0, 95)}%;top:${r(0, 97)}%;--s:${r(28, 90)}px;animation-duration:${r(18, 38)}s;animation-delay:-${r(0, 30)}s"></i>`).join("");
+    const stars = Array.from({ length: compact ? 18 : 70 }, () => `<i class="lv-star" style="left:${r(0, 100)}%;top:${r(0, 100)}%;animation-delay:${r(0, 6)}s;--s:${r(2, 5)}px"></i>`).join("");
+    const balls = Array.from({ length: compact ? 2 : 10 }, () => `<i class="lv-ball" style="left:${r(0, 95)}%;top:${r(0, 97)}%;--s:${r(28, 90)}px;animation-duration:${r(18, 38)}s;animation-delay:-${r(0, 30)}s"></i>`).join("");
     const ids = [25, 133, 39, 54, 143, 94, 150, 249, 384, 448, 658, 700];
-    const mons = ids.map((id) => `<img class="lv-mon" alt="" loading="lazy" src="${ART(id)}" style="left:${r(0, 90)}%;top:${r(0, 97)}%;--s:${r(90, 170)}px;animation-duration:${r(30, 55)}s;animation-delay:-${r(0, 50)}s">`).join("");
+    const mons = (compact ? [] : ids).map((id) => `<img class="lv-mon" alt="" loading="lazy" src="${ART(id)}" style="left:${r(0, 90)}%;top:${r(0, 97)}%;--s:${r(90, 170)}px;animation-duration:${r(30, 55)}s;animation-delay:-${r(0, 50)}s">`).join("");
     return stars + balls + mons;
   }
 
@@ -192,6 +193,7 @@
 
   function restart() {
     clearInterval(timer);
+    if (window.matchMedia("(max-width: 820px)").matches) return;
     timer = setInterval(() => { if (NAV.current === "home") setSlide(slide + 1); }, 6000);
   }
 

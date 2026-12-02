@@ -6,6 +6,7 @@
   --red: #e63950;
 }
 * { box-sizing: border-box; }
+html { background: var(--bg); }
 :focus-visible { outline: 3px solid #6d28d9; outline-offset: 3px; }
 .skip-link {
   position: fixed; z-index: 10000; left: 1rem; top: -5rem; padding: .7rem 1rem;
@@ -920,6 +921,11 @@ footer p { margin: 0 0 .4rem; }
   .home-feat { min-height: 160px; }
   .home-picks-grid { grid-template-columns: 1fr 1fr; }
   .home-pick-feature { grid-column: 1 / -1; min-height: 230px; }
+  .home-live::before, .home-live::after { filter: none; opacity: .2; animation: none; }
+  .lv-star { animation: none; box-shadow: none; }
+  .lv-ball, .lv-mon { display: none; }
+  .hs:not(.on) { display: none; }
+  .hs-art { animation: none; filter: none; }
 }
 @media (max-width: 560px) {
   .home-picks-head { align-items: flex-start; flex-direction: column; gap: .5rem; }
