@@ -1042,21 +1042,36 @@ select option:checked { background: linear-gradient(#8e44ff, #8e44ff); color: #f
 @keyframes lvDrift { from { transform: translate(0, 0) rotate(-12deg); } to { transform: translate(50px, -90px) rotate(14deg); } }
 
 /* Live wallpapers per pagina */
-body.live:not(.live-off) { background: #140a3d; }
-.live-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background-size: 300% 300%; animation: lvShift 26s ease-in-out infinite; }
-.th-ocean { background-image: linear-gradient(160deg, #032b5c, #0a6fb5, #12b5b0, #073b6b); }
-.th-forest { background-image: linear-gradient(160deg, #0b3d2e, #1f7a4a, #a9a23a, #0b3d2e); }
-.th-dusk { background-image: linear-gradient(160deg, #2b1055, #7a2d8f, #e8604c, #2b1055); }
-.th-ember { background-image: linear-gradient(160deg, #2a0505, #8b1a1a, #d98a1c, #2a0505); }
-.th-glitter { background-image: linear-gradient(160deg, #2a0a4a, #8e2f9c, #ff3d8f, #2a0a4a); }
-.th-cardsea { background-image: linear-gradient(160deg, #0b1a4a, #1d4fb5, #5b2fc9, #0b1a4a); }
-.th-sunset { background-image: linear-gradient(160deg, #5a1a6e, #ff5e62, #ffb347, #5a1a6e); }
-.th-night { background-image: linear-gradient(160deg, #050a24, #101c55, #2a1a6e, #050a24); }
-.th-rainbow { background-image: linear-gradient(135deg, #4a1a73, #2f7bff, #26c6da, #7ac74c, #ffd23f, #ff7a3d, #ff3d6e, #4a1a73); background-size: 400% 400%; }
-.th-library { background-image: linear-gradient(160deg, #1a2a4a, #2f4f7a, #6a4a8a, #1a2a4a); }
-.th-emulator { background-image: linear-gradient(150deg, #100c38, #35208a, #125b83, #171044); }
-.th-tech { background-image: linear-gradient(160deg, #0a1f3a, #0f5a7a, #1a2a6a, #0a1f3a); }
-.th-legal { background-image: linear-gradient(160deg, #1d1250, #2c1670, #4a1a73, #1d1250); }
+body[data-live-theme="dashboard"] { --wallpaper-a: #21164f; --wallpaper-b: #324c91; --wallpaper-c: #673c83; --wallpaper-glow: rgba(99, 126, 255, .38); }
+body[data-live-theme="pokedex"] { --wallpaper-a: #06315f; --wallpaper-b: #087ba8; --wallpaper-c: #126f9c; --wallpaper-glow: rgba(38, 198, 218, .4); }
+body[data-live-theme="regions"] { --wallpaper-a: #123f38; --wallpaper-b: #247c59; --wallpaper-c: #176b75; --wallpaper-glow: rgba(122, 199, 76, .35); }
+body[data-live-theme="walkthrough"] { --wallpaper-a: #321451; --wallpaper-b: #77368c; --wallpaper-c: #3c367d; --wallpaper-glow: rgba(228, 107, 88, .38); }
+body[data-live-theme="characters"] { --wallpaper-a: #30124f; --wallpaper-b: #783b9f; --wallpaper-c: #394a9b; --wallpaper-glow: rgba(221, 87, 152, .4); }
+body[data-live-theme="elite"] { --wallpaper-a: #3d101b; --wallpaper-b: #b43638; --wallpaper-c: #77234f; --wallpaper-glow: rgba(233, 135, 50, .4); }
+body[data-live-theme="cards"], body[data-live-theme="album"], body[data-live-theme="tcg"] { --wallpaper-a: #10234f; --wallpaper-b: #315db3; --wallpaper-c: #5940a0; --wallpaper-glow: rgba(91, 47, 201, .4); }
+body[data-live-theme="items"] { --wallpaper-a: #512153; --wallpaper-b: #b74970; --wallpaper-c: #824b9a; --wallpaper-glow: rgba(242, 149, 80, .38); }
+body[data-live-theme="game"] { --wallpaper-a: #101733; --wallpaper-b: #293d7c; --wallpaper-c: #173d69; --wallpaper-glow: rgba(81, 66, 143, .4); }
+body[data-live-theme="tools"] { --wallpaper-a: #0d2947; --wallpaper-b: #146b85; --wallpaper-c: #3458a0; --wallpaper-glow: rgba(38, 198, 218, .38); }
+body[data-live-theme="news"], body[data-live-theme="articles"] { --wallpaper-a: #202b54; --wallpaper-b: #405f91; --wallpaper-c: #785b98; --wallpaper-glow: rgba(106, 74, 138, .4); }
+body[data-live-theme="coloring"] { --wallpaper-a: #4a1a73; --wallpaper-b: #2f7bff; --wallpaper-c: #c34a91; --wallpaper-glow: rgba(38, 198, 218, .35); }
+body[data-live-theme="emulator"] { --wallpaper-a: #171344; --wallpaper-b: #4a2d9a; --wallpaper-c: #176e8b; --wallpaper-glow: rgba(38, 198, 218, .4); }
+body[data-live-theme="websites"] { --wallpaper-a: #0d2947; --wallpaper-b: #146b85; --wallpaper-c: #564294; --wallpaper-glow: rgba(47, 123, 255, .4); }
+body[data-live-theme="legal"] { --wallpaper-a: #25194e; --wallpaper-b: #4a337f; --wallpaper-c: #385c91; --wallpaper-glow: rgba(101, 46, 114, .4); }
+body.live:not(.live-off) {
+  isolation: isolate;
+  background-color: #140a3d;
+  background-image:
+    radial-gradient(ellipse at 18% 18%, var(--wallpaper-glow, rgba(142, 68, 255, .4)), transparent 44%),
+    linear-gradient(135deg, var(--wallpaper-a, #1a1245), var(--wallpaper-b, #342078), var(--wallpaper-c, #173f74), var(--wallpaper-a, #1a1245));
+  background-position: 0 0, 0 50%;
+  background-size: 150% 150%, 320% 320%;
+  background-attachment: fixed;
+  animation: pageWallpaperFlow 34s ease-in-out infinite alternate;
+}
+.live-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: transparent; }
+@keyframes pageWallpaperFlow {
+  to { background-position: 100% 100%, 100% 50%; }
+}
 .pt { position: absolute; left: 0; top: 0; display: block; font-style: normal; }
 .pt.rise { top: 0; animation: ptRise linear infinite; }
 .pt.fall { top: 0; animation: ptFall linear infinite; }
@@ -1086,7 +1101,11 @@ body.live:not(.live-off) .back-btn { color: #ffd23f; text-shadow: 0 2px 8px rgba
 body.live .wt-body :is(.bt-h, .wt-note, .status), body.live .rg-det :is(.bt-h, .wt-note), body.live :is(.reader, .legal, .game-panel, .bt-card) :is(.status, .wt-note, .bt-h) { color: var(--text); text-shadow: none; }
 body.live .wt-body .wt-note, body.live .rg-det .wt-note { color: var(--muted); }
 body.live.legal-page .legal-head a { text-shadow: none; }
-@media (prefers-reduced-motion: reduce) { .live-bg, .live-bg * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  body.live:not(.live-off),
+  .live-bg,
+  .live-bg * { animation: none !important; }
+}
 
 .cl-more { border: 2px dashed #ddd; border-radius: 12px; padding: .5rem .7rem; }
 .cl-more summary { cursor: pointer; font-weight: 700; }

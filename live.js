@@ -5,6 +5,7 @@
     pokedex: { cls: "th-ocean", p: [["bubble", 26], ["star", 20]] },
     regions: { cls: "th-forest", p: [["leaf", 26], ["firefly", 14]] },
     walkthrough: { cls: "th-dusk", p: [["firefly", 22], ["star", 30]] },
+    characters: { cls: "th-glitter", p: [["glitter", 28], ["star", 18]] },
     elite: { cls: "th-ember", p: [["spark", 40], ["glitter", 8]] },
     cards: { cls: "th-glitter", p: [["glitter", 36], ["card", 8]] },
     album: { cls: "th-cardsea", p: [["card", 14], ["glitter", 18]] },
@@ -51,7 +52,8 @@
       const t = THEMES[name];
       const el = ensure();
       document.body.classList.toggle("live-off", !t);
-      if (!t) { el.innerHTML = ""; el.className = "live-bg"; el.dataset.theme = ""; return; }
+      if (!t) { delete document.body.dataset.liveTheme; el.innerHTML = ""; el.className = "live-bg"; el.dataset.theme = ""; return; }
+      document.body.dataset.liveTheme = name;
       if (el.dataset.theme === name) return;
       el.dataset.theme = name;
       el.className = "live-bg " + t.cls;
