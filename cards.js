@@ -62,6 +62,7 @@
   const marketPriceCache = new Map();
   const marketPriceValues = new Map();
   let priceRunId = 0;
+  let filterTimer = null;
 
   const getJSON = async (path) => {
     const res = await fetch(API + path, { cache: path.startsWith("/cards/") ? "no-store" : "default" });
@@ -454,9 +455,15 @@
           $("tcg-more").hidden = !globalCatalogHasMore;
         }
       }
-    } catch {
-      if (runId === priceRunId) status.textContent = L("Kon de kaarten niet laden. Controleer je internetverbinding.", "Could not load the cards. Check your internet connection.");
+    } catch (error) {
+      console.error("Could not apply card filters:", error);
+      if (runId === priceRunId) status.textContent = L("Kon de filters niet toepassen. Controleer je internetverbinding en probeer opnieuw.", "Could not apply the filters. Check your internet connection and try again.");
     }
+  }
+
+  function scheduleFilterRun() {
+    clearTimeout(filterTimer);
+    filterTimer = setTimeout(() => run(false), 300);
   }
 
   // ---------- Detail ----------
@@ -611,7 +618,18 @@
     run(false);
     $("tcg-form").scrollIntoView({ behavior: "smooth", block: "start" });
   });
-  $("tcg-set").addEventListener("change", () => run(false));
-  $("tcg-form").addEventListener("submit", (e) => { e.preventDefault(); run(false); });
+  $("tcg-q").addEventListener("input", scheduleFilterRun);
+  $("tcg-price-sort").addEventListener("change", scheduleFilterRun);
+  $("tcg-price-min").addEventListener("input", scheduleFilterRun);
+  $("tcg-price-max").addEventListener("input", scheduleFilterRun);
+  $("tcg-set").addEventListener("change", () => {
+    clearTimeout(filterTimer);
+    run(false);
+  });
+  $("tcg-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    clearTimeout(filterTimer);
+    run(false);
+  });
   document.addEventListener("langchange", () => { if (loaded) { loadSets().then(() => {}).catch(() => {}); } if (openId && lastCard) renderDetail(lastCard, false); });
 })();
