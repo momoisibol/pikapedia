@@ -128,7 +128,7 @@
       <section class="home-hero">
         <div class="hs-wrap">${SLIDES.map(slideHtml).join("")}</div>
         <div class="home-hero-text">
-          <a class="home-contact-link" href="contact.html">${L("Contact", "Contact")}</a>
+          <a class="home-contact-link" href="/contact">${L("Contact", "Contact")}</a>
           <div class="home-eyebrow"><span aria-hidden="true"></span>${L("Jouw avontuur begint hier", "Your adventure starts here")}</div>
           <h1><span class="ball"></span> ${L("Welkom in de wereld van Pokémon", "Welcome to the world of Pokémon")}</h1>
           <p>${L("Pokédex, walkthroughs, routes, Elite Four en meer – alles voor trainers op één plek.", "Pokédex, walkthroughs, routes, Elite Four, and more – everything for trainers in one place.")}</p>

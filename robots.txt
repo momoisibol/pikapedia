@@ -4,4 +4,4 @@ Allow: /
 User-agent: Mediapartners-Google
 Allow: /
 
-Sitemap: https://pikapedia.nl/sitemap.xml
+Sitemap: https://www.pikapedia.nl/sitemap.xml
