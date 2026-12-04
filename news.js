@@ -23,6 +23,13 @@
   const endOf = (e) => e.end || e.start || `${e.year}-12-31`;
   const startOf = (e) => e.start || `${e.year}-01-01`;
   const fmtDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(I18N.lang === "nl" ? "nl-NL" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const sortUpcoming = (a, b) => {
+    if (a.tag !== b.tag && (a.tag === "news" || b.tag === "news")) return a.tag === "news" ? -1 : 1;
+    if (a.tag === "news") return startOf(b).localeCompare(startOf(a));
+    if (Boolean(a.start) !== Boolean(b.start)) return a.start ? -1 : 1;
+    const dateOrder = startOf(a).localeCompare(startOf(b));
+    return dateOrder;
+  };
 
   function when(e) {
     if (e.label) return L(...e.label);
@@ -39,12 +46,12 @@
 
   // Voor de homepage: eerstvolgende aankomende items
   function upcoming(n = 3) {
-    return EVENTS.filter((e) => endOf(e) >= today()).sort((a, b) => startOf(a).localeCompare(startOf(b))).slice(0, n);
+    return EVENTS.filter((e) => endOf(e) >= today()).sort(sortUpcoming).slice(0, n);
   }
 
   function render() {
     const t = today();
-    const next = EVENTS.filter((e) => endOf(e) >= t).sort((a, b) => startOf(a).localeCompare(startOf(b)));
+    const next = EVENTS.filter((e) => endOf(e) >= t).sort(sortUpcoming);
     const past = EVENTS.filter((e) => endOf(e) < t).sort((a, b) => endOf(b).localeCompare(endOf(a)));
     $("news-body").innerHTML = `
       <p class="nw-intro">${L("Een overzicht van aangekondigde Pokémon-games, kaartsets en evenementen. Data kunnen veranderen: kijk voor updates ook op", "An overview of announced Pokémon games, card sets and events. Dates can change: check for updates at")} <a href="https://pokemongo.com/news" target="_blank" rel="noopener noreferrer">Pokémon GO</a>.</p>
